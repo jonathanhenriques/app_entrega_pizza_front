@@ -83,5 +83,20 @@ getFaturamentoHoje(): Observable<number> {
   }
 
 
+  getTodosPedidos(): Observable<any> {
+    return this.http.get(`${this.API_URL}/pedidos`);
+  }
+
+  // Novo método para o Admin
+  cancelarPedido(id: string): Observable<void> {
+    // Utiliza o ID do pedido para marcar como CANCELADO no backend
+    return this.http.delete<void>(`${this.API_URL}/pedidos/${id}`);
+  }
+
+  getEficienciaMotoboys(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.API_URL}/pedidos/ranking-eficiencia`);
+  }
+
+
 
 }

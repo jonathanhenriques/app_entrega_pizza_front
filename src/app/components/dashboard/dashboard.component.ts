@@ -24,6 +24,11 @@ export class DashboardComponent implements OnInit {
   mostrarValidacao = false;
   dadosParaValidar: any;
 
+ // Adicione ou verifique se existe dentro da classe DashboardComponent
+  get isAdmin(): boolean {
+    const role = localStorage.getItem('role');
+    return role === 'ADMIN';
+  }
 
  
   idMotoboyLogado = localStorage.getItem('motoboyId') || '';
@@ -66,10 +71,6 @@ get isDark() { return this.theme.isDark; }
   }
 
   
-
- 
-
-  
   carregarDados(): void {
     this.isLoading = true; // Inicia a animação
     
@@ -105,20 +106,6 @@ get isDark() { return this.theme.isDark; }
   }
 
 
-  
-
-  onFileSelected(event: any) {
-    const arquivo = event.target.files[0];
-    if (arquivo) {
-      this.isProcessing = true;
-      this.ocr.lerNotaFiscal(arquivo).then(dados => {
-        this.confirmarImportacao(dados);
-        this.isProcessing = false;
-      });
-    }
-  }
-
-
 
   confirmarImportacao(dados: any) {
     this.dadosParaValidar = dados;
@@ -136,4 +123,27 @@ get isDark() { return this.theme.isDark; }
     error: () => alert('Erro ao salvar. Verifique sua conexão.')
   });
 }
+
+
+onFileSelected(event: any) {
+  const arquivo = event.target.files[0];
+  if (arquivo) {
+    this.isProcessing = true;
+    this.ocr.lerNotaFiscal(arquivo)
+      .then(dados => {
+        // Se extraiu informações válidas, confirma
+        if (dados.valorTotal > 0 || dados.endereco !== 'Endereço não identificado') {
+          alert('✅ Nota lida com sucesso!');
+          this.confirmarImportacao(dados);
+        } else {
+          alert('⚠️ Não conseguimos ler os dados. Tente uma foto mais clara.');
+        }
+      })
+      .catch(() => alert('❌ Erro técnico no processamento da imagem.'))
+      .finally(() => this.isProcessing = false);
+  }
+}
+
+
+
 }

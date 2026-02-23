@@ -99,297 +99,6 @@ tsconfig.spec.json
 <files>
 This section contains the contents of the repository's files.
 
-<file path="src/app/components/validar-scan/validar-scan.component.html">
-<div class="modal-overlay">
-  <div class="modal-card mobile-container">
-    <div class="modal-header">
-      <h2>🔍 Validar Pedido</h2>
-      <p>Ajuste os dados capturados da nota:</p>
-    </div>
-
-    <div class="modal-card">
-  <div class="logistica-badge" *ngIf="dadosLidos.distanciaKm">
-    <span>🏁 {{ dadosLidos.distanciaKm }} km</span>
-    <span>⏱️ {{ dadosLidos.tempoMin }} min</span>
-  </div>
-
-  <div class="form-group">
-    <label>Endereço de Entrega:</label>
-    <input type="text" [(ngModel)]="dadosLidos.endereco" (change)="recalcular()">
-  </div>
-  
-  </div>
-
-    <div class="form-body">
-      <div class="input-group">
-        <label>Endereço</label>
-        <input type="text" [(ngModel)]="dadosLidos.endereco" class="styled-input">
-      </div>
-
-      <div class="input-group">
-        <label>Valor (R$)</label>
-        <input type="number" [(ngModel)]="dadosLidos.valorTotal" class="styled-input">
-      </div>
-
-      <div class="input-group">
-        <label>Sabores</label>
-        <textarea [(ngModel)]="dadosLidos.sabores" class="styled-input"></textarea>
-      </div>
-    </div>
-
-    <div class="modal-footer">
-      <button class="btn-cancel" (click)="cancelar()">Descartar</button>
-      <button class="btn-confirm" (click)="confirmar()">Salvar Pedido</button>
-    </div>
-  </div>
-</div>
-</file>
-
-<file path="src/app/components/validar-scan/validar-scan.component.scss">
-.modal-overlay {
-  position: fixed;
-  top: 0; left: 0;
-  width: 100%; height: 100%;
-  background: rgba(0,0,0,0.7);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-}
-
-.modal-card {
-  height: auto !important;
-  min-height: auto !important;
-  border-radius: 20px;
-  animation: slideUp 0.3s ease-out;
-}
-
-.form-group {
-  width: 100%;
-  margin-bottom: 15px;
-  label { font-size: 0.8rem; color: #666; font-weight: bold; }
-  input, textarea {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    font-size: 1rem;
-  }
-}
-
-.actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  width: 100%;
-  margin-top: 20px;
-}
-
-.btn-confirm { background: #28a745; color: white; border: none; padding: 15px; border-radius: 10px; font-weight: bold; }
-.btn-cancel { background: #eee; color: #666; border: none; padding: 15px; border-radius: 10px; }
-
-@keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-</file>
-
-<file path="src/app/components/validar-scan/validar-scan.component.spec.ts">
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { ValidarScanComponent } from './validar-scan.component';
-
-describe('ValidarScanComponent', () => {
-  let component: ValidarScanComponent;
-  let fixture: ComponentFixture<ValidarScanComponent>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [ValidarScanComponent]
-    })
-    .compileComponents();
-
-    fixture = TestBed.createComponent(ValidarScanComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-});
-</file>
-
-<file path="src/app/components/validar-scan/validar-scan.component.ts">
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { ApiService } from '../../services/api.service'; // Importe o serviço
-
-@Component({
-  selector: 'app-validar-scan',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './validar-scan.component.html',
-  styleUrl: './validar-scan.component.scss'
-})
-export class ValidarScanComponent implements OnInit {
-  @Input() dadosLidos: any; 
-  @Output() aoConfirmar = new EventEmitter<any>();
-  @Output() aoCancelar = new EventEmitter<void>();
-
-  // Corrigido: Tipagem do serviço para injeção correta
-  constructor(private api: ApiService) {}
-
-  ngOnInit() {
-    this.recalcular(); // Inicia o cálculo ao abrir
-  }
-
-  // Corrigido: Adicionado o método que o HTML está chamando
-  recalcular() {
-    navigator.geolocation.getCurrentPosition((pos) => {
-      const coords = `${pos.coords.longitude},${pos.coords.latitude}`;
-      this.calcularDistancia(coords);
-    });
-  }
-
-  calcularDistancia(origem: string) {
-    // Corrigido: Tipagem do parâmetro 'res'
-    this.api.getEstimativaLogistica(origem, this.dadosLidos.endereco).subscribe({
-      next: (res: any) => {
-        this.dadosLidos.distanciaKm = (res.routes[0].distance / 1000).toFixed(1);
-        this.dadosLidos.tempoMin = Math.round(res.routes[0].duration / 60);
-      },
-      error: (err: any) => console.error('Erro no cálculo logístico:', err)
-    });
-  }
-
-  confirmar() { this.aoConfirmar.emit(this.dadosLidos); }
-  cancelar() { this.aoCancelar.emit(); }
-}
-</file>
-
-<file path="src/app/services/ocr.service.ts">
-import { Injectable } from '@angular/core';
-import * as Tesseract from 'tesseract.js';
-
-@Injectable({ providedIn: 'root' })
-export class OcrService {
-
-  async lerNotaFiscal(imagem: File): Promise<any> {
-    // Inicializa o motor de busca em Português
-    const { data: { text } } = await Tesseract.recognize(imagem, 'por', {
-      logger: m => console.log(m) // Acompanha o progresso no console
-    });
-
-    return this.extrairDados(text);
-  }
-
-  private extrairDados(texto: string): any {
-    // Exemplo de Regex simples para capturar endereços e valores (precisa de ajuste conforme a nota)
-    const linhas = texto.split('\n');
-    
-    return {
-      endereco: this.identificarEndereco(texto),
-      valorTotal: this.identificarValor(texto),
-      sabores: "Importado via Scan", // Placeholder
-      formaPagamento: "A DEFINIR"   // Placeholder
-    };
-  }
-
-  private identificarEndereco(texto: string): string {
-    // Busca por padrões comuns: "Rua", "Av", "Bairro"
-    const regex = /(Rua|Av|Avenida|Praça|Travessa)\s+.*?(?=\n|,|$)/gi;
-    const match = texto.match(regex);
-    return match ? match[0] : '';
-  }
-
-  private identificarValor(texto: string): number {
-    // Busca por "Total" ou "R$" seguido de números
-    const regex = /(?:TOTAL|R\$)\s*[:=]?\s*(\d+[.,]\d{2})/gi;
-    const match = regex.exec(texto);
-    return match ? parseFloat(match[1].replace(',', '.')) : 0;
-  }
-
-  // Adicione este método ao seu ocr.service.ts
-private async preprocessarImagem(file: File): Promise<string> {
-  return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = (e: any) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d')!;
-        canvas.width = img.width;
-        canvas.height = img.height;
-        
-        // Aplica filtro de escala de cinza e alto contraste
-        ctx.filter = 'grayscale(100%) contrast(150%)';
-        ctx.drawImage(img, 0, 0);
-        
-        resolve(canvas.toDataURL('image/jpeg', 0.9));
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-}
-</file>
-
-<file path="src/app/services/theme.service.spec.ts">
-import { TestBed } from '@angular/core/testing';
-
-import { ThemeService } from './theme.service';
-
-describe('ThemeService', () => {
-  let service: ThemeService;
-
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(ThemeService);
-  });
-
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
-});
-</file>
-
-<file path="src/app/services/theme.service.ts">
-import { Injectable } from '@angular/core';
-
-@Injectable({ providedIn: 'root' })
-export class ThemeService {
-  private darkMode = false;
-
-  constructor() {
-    // Tenta carregar a preferência salva
-    const saved = localStorage.getItem('theme');
-    this.darkMode = saved ? saved === 'dark' : this.isNightTime();
-    this.aplicarTema();
-  }
-
-  toggleTheme() {
-    this.darkMode = !this.darkMode;
-    localStorage.setItem('theme', this.darkMode ? 'dark' : 'light');
-    this.aplicarTema();
-  }
-
-  private aplicarTema() {
-    if (this.darkMode) {
-      document.body.classList.add('dark-mode');
-    } else {
-      document.body.classList.remove('dark-mode');
-    }
-  }
-
-  private isNightTime(): boolean {
-    const hora = new Date().getHours();
-    return hora >= 18 || hora <= 6;
-  }
-
-  get isDark(): boolean { return this.darkMode; }
-}
-</file>
-
 <file path=".editorconfig">
 # Editor configuration, see https://editorconfig.org
 root = true
@@ -453,47 +162,6 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
-</file>
-
-<file path="package.json">
-{
-  "name": "app-entrega-pizza-front",
-  "version": "0.0.0",
-  "scripts": {
-    "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test"
-  },
-  "private": true,
-  "dependencies": {
-    "@angular/common": "^19.2.0",
-    "@angular/compiler": "^19.2.0",
-    "@angular/core": "^19.2.0",
-    "@angular/forms": "^19.2.0",
-    "@angular/platform-browser": "^19.2.0",
-    "@angular/platform-browser-dynamic": "^19.2.0",
-    "@angular/router": "^19.2.0",
-    "rxjs": "~7.8.0",
-    "tesseract.js": "^7.0.0",
-    "tslib": "^2.3.0",
-    "zone.js": "~0.15.0"
-  },
-  "devDependencies": {
-    "@angular-devkit/build-angular": "^19.2.20",
-    "@angular/cli": "^19.2.20",
-    "@angular/compiler-cli": "^19.2.0",
-    "@types/jasmine": "~5.1.0",
-    "jasmine-core": "~5.6.0",
-    "karma": "~6.4.0",
-    "karma-chrome-launcher": "~3.2.0",
-    "karma-coverage": "~2.2.0",
-    "karma-jasmine": "~5.1.0",
-    "karma-jasmine-html-reporter": "~2.1.0",
-    "typescript": "~5.7.2"
-  }
-}
 </file>
 
 <file path="proxy.conf.json">
@@ -647,69 +315,76 @@ export const authGuard: CanActivateFn = (route, state) => {
 <file path="src/app/components/admin-dashboard/admin-dashboard.component.html">
 <div class="mobile-container admin-dashboard">
   <header class="main-header">
-    <div class="title-group">
-      <h1>Cozinha & Gestão</h1>
-      <span class="badge">Painel Admin</span>
+    <div class="title-group"><h1>Gestão Total 🍕</h1></div>
+    <div class="header-actions">
+      <button class="btn-outline-small" routerLink="/dashboard">Ver Motoboy</button>
+      <button class="btn-theme" (click)="toggleTheme()">{{ isDark ? '☀️' : '🌙' }}</button>
+      <button class="btn-icon-exit" (click)="logout()">🚪</button>
     </div>
-    <button class="btn-icon-back" routerLink="/dashboard" title="Voltar">
-      <span class="emoji">⬅️</span>
-    </button>
   </header>
 
-  <section class="stats-container">
-    <div class="card stat-card primary">
-      <span class="label">Faturamento Hoje</span>
-      <strong class="value">{{ faturamentoTotal | currency:'BRL' }}</strong>
+  <section class="stats-container card" style="display: flex; justify-content: space-around; text-align: center;">
+    <div class="stat-box">
+      <span class="label">Faturamento </span>
+      <strong style="color: #2ecc71;">{{ faturamentoTotal | currency:'BRL' }}</strong>
     </div>
-    
-    <div class="card stat-card" [class.danger]="pedidosAtrasados.length > 0">
-      <span class="label">Pedidos em Atraso</span>
-      <strong class="value">{{ pedidosAtrasados.length }}</strong>
+    <div class="divider-v" style="width: 1px; background: #eee; height: 30px; align-self: center;"></div>
+    <div class="stat-box">
+      <span class="label">Atrasos </span>
+      <strong style="color: #e74c3c;">{{ pedidosAtrasados.length }}</strong>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">📊 Fluxo de Pedidos</h2>
+    <div class="card monitor-lista" style="max-height: 350px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;">
+      <div *ngFor="let p of todosPedidos" class="pedido-monitor-item" 
+           style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0f0f0;">
+        <div class="p-info">
+          <strong style="font-size: 0.9rem; display: block;">{{ p.nomeCliente }}</strong>
+          <small style="color: #666;">{{ p.sabores }}</small>
+        </div>
+        <div class="p-actions" style="text-align: right; display: flex; align-items: center; gap: 12px;">
+          <div style="display: flex; flex-direction: column; align-items: flex-end;">
+            <span class="status-badge" [ngClass]="p.status.toLowerCase()">{{ p.status }}</span>
+            <small *ngIf="p.motoboyNome" style="font-size: 0.7rem; font-weight: bold; margin-top: 2px;">🛵 {{ p.motoboyNome }}</small>
+          </div>
+          <button *ngIf="p.status !== 'ENTREGUE' && p.status !== 'CANCELADO'" 
+                  (click)="confirmarCancelamento(p.id)"
+                  style="background: none; border: none; font-size: 1.1rem; cursor: pointer; padding: 5px;">🗑️</button>
+        </div>
+      </div>
+      <div *ngIf="todosPedidos.length === 0" style="text-align: center; padding: 20px; color: #888;">
+        Sem pedidos registrados hoje.
+      </div>
     </div>
   </section>
 
   <section class="section">
     <h2 class="section-title">🛵 Motoboys Online</h2>
-    <div class="motoboys-list">
-      @for (m of motoboysLivres; track m.id) {
-        <div class="motoboy-badge">
-          <span class="status-indicator"></span>
-          <div class="motoboy-info">
-            <strong>{{ m.nome }}</strong>
-            <small>{{ m.telefone }}</small>
-          </div>
-        </div>
-      } @empty {
-        <div class="empty-state">
-          <p>Todos os motoboys estão na rua! 💨</p>
-        </div>
-      }
+    <div class="motoboys-list" style="display: flex; flex-wrap: wrap; gap: 8px;">
+      <div *ngFor="let m of motoboysLivres" class="motoboy-badge" 
+           style="background: #e8f5e9; border: 1px solid #c8e6c9; border-radius: 20px; padding: 5px 12px; display: flex; align-items: center; gap: 8px;">
+        <span style="width: 8px; height: 8px; background: #00b894; border-radius: 50%;"></span>
+        <strong style="font-size: 0.8rem;">{{ m.nome }}</strong>
+      </div>
+      <p *ngIf="motoboysLivres.length === 0" style="font-size: 0.8rem; color: #888;">Nenhum motoboy disponível no momento.</p>
     </div>
   </section>
 
   <section class="section">
-    <h2 class="section-title">🆕 Lançar Novo Pedido</h2>
-    <div class="card form-card">
-      <div class="input-group">
-        <input #cliente type="text" placeholder="Nome do Cliente" class="styled-input">
-        <input #telefone type="text" placeholder="Telefone" class="styled-input">
+    <h2 class="section-title">🏆 Top Eficiência</h2>
+    <div class="card ranking-card">
+      <div *ngFor="let m of rankingEficiencia; let i = index" class="ranking-item">
+        <span class="posicao">{{ i + 1 }}º</span>
+        <div class="info-m">
+          <strong>{{ m.nome }}</strong>
+          <small>{{ m.entregas }} entregas</small>
+        </div>
+        <div class="tempo-medio" [class.fast]="m.media <= 20">
+          ⚡ {{ m.media }} min
+        </div>
       </div>
-      
-      <input #endereco type="text" placeholder="Endereço de Entrega" class="styled-input">
-      <input #sabores type="text" placeholder="Sabores (ex: Mussarela, Bacon)" class="styled-input">
-      
-      <div class="input-group">
-        <input #valor type="number" placeholder="Valor Total (R$)" class="styled-input">
-        <select #pagamento class="styled-input select-input">
-          <option value="DINHEIRO">💵 Dinheiro</option>
-          <option value="CARTAO">💳 Cartão</option>
-          <option value="PIX">📱 PIX</option>
-        </select>
-      </div>
-
-      <button class="btn-submit" (click)="criarPedido(cliente.value, endereco.value, telefone.value, sabores.value, valor.value, pagamento.value)">
-        Confirmar e Enviar para Cozinha
-      </button>
     </div>
   </section>
 </div>
@@ -854,6 +529,29 @@ export const authGuard: CanActivateFn = (route, state) => {
   transition: transform 0.2s;
   &:active { transform: scale(0.98); }
 }
+
+
+.ranking-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+  &:last-child { border-bottom: none; }
+
+  .posicao { font-weight: 800; color: #d32f2f; margin-right: 15px; width: 25px; }
+  .info-m { flex: 1; display: flex; flex-direction: column; }
+  
+  .tempo-medio {
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #fff3e0;
+    color: #ef6c00;
+    font-size: 0.85rem;
+    font-weight: bold;
+
+    &.fast { background: #e8f5e9; color: #2e7d32; }
+  }
+}
 </file>
 
 <file path="src/app/components/admin-dashboard/admin-dashboard.component.spec.ts">
@@ -885,8 +583,9 @@ describe('AdminDashboardComponent', () => {
 <file path="src/app/components/admin-dashboard/admin-dashboard.component.ts">
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 import { ApiService } from '../../services/api.service';
+import { ThemeService } from '../../services/theme.service';
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -898,20 +597,51 @@ import { ApiService } from '../../services/api.service';
 export class AdminDashboardComponent implements OnInit {
   faturamentoTotal: number = 0;
   pedidosAtrasados: any[] = [];
-  motoboysLivres: any[] = [];
-  
-  constructor(private api: ApiService) {}
+  rankingEficiencia: any[] = [];
+  todosPedidos: any[] = [];
+  motoboysLivres: any[] = []; // ADICIONADO: Corrige o erro TS2339
+
+  constructor(
+    private api: ApiService, 
+    private router: Router,
+    private theme: ThemeService
+  ) {}
 
   ngOnInit(): void {
-    this.carregarIndicadores();
+    this.carregarDados();
   }
 
-  
-
-  carregarIndicadores(): void {
+  carregarDados(): void {
+    // 1. Busca Indicadores Financeiros e Operacionais
     this.api.getFaturamentoHoje().subscribe(valor => this.faturamentoTotal = valor);
     this.api.getPedidosAtrasados().subscribe(dados => this.pedidosAtrasados = dados);
     this.api.getMotoboysLivres().subscribe(dados => this.motoboysLivres = dados);
+    
+    // 2. Busca Monitoramento de Pedidos (Torre de Controle)
+    this.api.getTodosPedidos().subscribe(res => {
+      this.todosPedidos = res.content || res;
+    });
+
+    // 3. Busca Ranking de Eficiência
+    this.api.getEficienciaMotoboys().subscribe((dados: any[]) => {
+      this.rankingEficiencia = dados.map((item: any) => ({
+        nome: item[0],
+        media: Math.round(item[1]),
+        entregas: item[2]
+      })).sort((a: any, b: any) => a.media - b.media);
+    });
+  }
+
+  confirmarCancelamento(id: string): void {
+    if (confirm('Deseja realmente cancelar este pedido? Esta ação não pode ser desfeita.')) {
+      this.api.cancelarPedido(id).subscribe({
+        next: () => {
+          alert('Pedido cancelado com sucesso! 🗑️');
+          this.carregarDados(); // Atualiza a Torre de Controle
+        },
+        error: () => alert('Erro ao cancelar o pedido. Verifique se ele ainda está ativo.')
+      });
+    }
   }
 
   criarPedido(nome: string, end: string, tel: string, sab: string, val: any, pag: string) {
@@ -926,12 +656,21 @@ export class AdminDashboardComponent implements OnInit {
 
     this.api.registrarNovoPedido(novoPedido).subscribe({
       next: () => {
-        alert('Pedido emitido com sucesso! 🍕');
-        this.carregarIndicadores(); // Atualiza os números após criar
+        alert('Pedido enviado para a cozinha! 🍕');
+        this.carregarDados();
       },
       error: (err) => alert('Erro ao criar pedido: ' + err.status)
     });
   }
+
+  logout(): void {
+    localStorage.removeItem('token');
+    localStorage.removeItem('role');
+    this.router.navigate(['/login']);
+  }
+
+  toggleTheme(): void { this.theme.toggleTheme(); }
+  get isDark(): boolean { return this.theme.isDark; }
 }
 </file>
 
@@ -1096,91 +835,6 @@ export class CadastroComponent {
 }
 </file>
 
-<file path="src/app/components/dashboard/dashboard.component.html">
-<div class="mobile-container dashboard">
-  <header class="dash-header">
-    
-  <div class="header-left">
-    <h1>Olá, Motoboy! 🛵</h1>
-    <button class="btn-theme" (click)="toggleTheme()">
-      {{ isDark ? '☀️' : '🌙' }}
-    </button>
-  </div>
-  <button class="btn-sair" (click)="logout()">Sair</button>
-</header>
-  
-
-  <section class="ganhos-card">
-  <div>
-    <span>Entregas hoje: </span>
-    <strong>{{ ganhosHoje.totalEntregas }}</strong>
-  </div>
-  <div class="divider-v"></div>
-  <div>
-    <span>Total estimado: </span>
-    <strong class="valor">{{ ganhosHoje.valorEstimado | currency:'BRL' }}</strong>
-  </div>
-</section>
-
-<section class="section">
-  <h2 class="section-title">📦 Pedidos Disponíveis</h2>
-
-  <div *ngIf="isLoading">
-    <div class="card-mobile skeleton-card" *ngFor="let i of [1,2,3]">
-      <div class="skeleton-line title"></div>
-      <div class="skeleton-line subtitle"></div>
-    </div>
-  </div>
-
-  <div *ngIf="!isLoading">
-    <div *ngFor="let p of pedidosDisponiveis" class="card-mobile">
-      <div class="card-info">
-        <span class="sabores">{{ p.sabores }}</span>
-        <span class="cliente">{{ p.nomeCliente }}</span>
-      </div>
-      <button class="btn-action accept" (click)="aceitarPedido(p.id)">Pegar</button>
-    </div>
-  </div>
-</section>
-
-
-
-  <hr class="divider">
-
-  <section class="section">
-    <h2 class="section-title">🚩 Em Entrega</h2>
-    <div *ngFor="let e of minhasEntregasAtuais" class="card-mobile delivery">
-      <div class="card-info">
-        <span class="address">📍 {{ e.endereco }}</span> 
-        <span class="payment">💵 {{ e.formaPagamento }}</span> 
-      </div>
-      <div class="card-actions">
-        <a [href]="e.linkMaps" target="_blank" class="btn-map">Ver Mapa</a> 
-        <button class="btn-action complete" (click)="finalizar(e.id)">Concluir</button>
-      </div>
-    </div>
-  </section>
-
-  <section class="section">
-  <div class="card import-card">
-    <h3>📸 Importar Nota Fiscal</h3>
-    <p>Tire uma foto da nota para preencher o pedido automaticamente.</p>
-    
-    <label class="btn-scan">
-      <button>Escanear Nota</button>
-      <input type="file" accept="image/*" capture="environment" (change)="onFileSelected($event)" hidden>
-    </label>
-    
-    <div *ngIf="isProcessing" class="loading-ocr">
-      Lendo informações... ⏳
-    </div>
-  </div>
-</section>
-
-  
-</div>
-</file>
-
 <file path="src/app/components/dashboard/dashboard.component.scss">
 .dashboard {
   justify-content: flex-start !important;
@@ -1305,148 +959,6 @@ describe('DashboardComponent', () => {
     expect(component).toBeTruthy();
   });
 });
-</file>
-
-<file path="src/app/components/dashboard/dashboard.component.ts">
-import { Component, OnInit, OnDestroy } from '@angular/core'; // Adicionado OnDestroy
-import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
-import { Subscription, interval } from 'rxjs'; // Adicionado interval aqui
-import { ApiService } from '../../services/api.service';
-import { OcrService } from '../../services/ocr.service';
-import { ThemeService } from '../../services/theme.service';
-
-@Component({
-  selector: 'app-dashboard',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.scss'
-})
-export class DashboardComponent implements OnInit {
-  pedidosDisponiveis: any[] = [];
-  minhasEntregasAtuais: any[] = [];
-  ganhosHoje: any = { totalEntregas: 0, valorEstimado: 0 };
-  
-  isProcessing = false;
-  isLoading = true;
-
-  mostrarValidacao = false;
-  dadosParaValidar: any;
-
-
- 
-  idMotoboyLogado = localStorage.getItem('motoboyId') || '';
-
-  // Importe o ThemeService no construtor
-constructor(
-  private api: ApiService, 
-  private router: Router,
-  private ocr: OcrService,
-  private theme: ThemeService // Adicionado aqui
-) {}
-
-toggleTheme() { this.theme.toggleTheme(); }
-get isDark() { return this.theme.isDark; }
-
- 
-  private pollingSub?: Subscription;
-
-  ngOnInit(): void {
-  this.carregarDados();
-  // Configura a verificação automática a cada 10 segundos
-  this.pollingSub = interval(10000).subscribe(() => {
-    this.verificarNovosPedidos();
-  });
-  }
-
-// Para economizar recursos, cancelamos o polling quando sair da tela
-  ngOnDestroy(): void {
-    this.pollingSub?.unsubscribe();
-  }
-
-  verificarNovosPedidos(): void {
-    this.api.getPedidosDisponiveis().subscribe(dados => {
-      // Se a lista aumentou, podemos emitir um alerta sonoro ou visual
-      if (dados.length > this.pedidosDisponiveis.length) {
-        console.log("Novo pedido na cozinha! 🍕");
-      }
-      this.pedidosDisponiveis = dados;
-    });
-  }
-
-  
-
- 
-
-  
-  carregarDados(): void {
-    this.isLoading = true; // Inicia a animação
-    
-    // Simulamos um pequeno delay para a animação ser visível ou apenas esperamos a API
-    this.api.getPedidosDisponiveis().subscribe({
-      next: (dados) => {
-        this.pedidosDisponiveis = dados;
-        // Quando os dados chegam, paramos a animação
-        setTimeout(() => this.isLoading = false, 500); 
-      },
-      error: () => this.isLoading = false
-    });
-  
-  }
-
-  aceitarPedido(id: string): void {
-    this.api.pegarEntrega(id, this.idMotoboyLogado).subscribe(() => {
-      alert('Pedido aceito! 🛵');
-      this.carregarDados();
-    });
-  }
-
-  finalizar(id: string): void {
-    this.api.finalizarEntrega(id).subscribe(() => {
-      alert('Entrega concluída! 🍕');
-      this.carregarDados();
-    });
-  }
-
-  logout(): void {
-    localStorage.removeItem('token'); // Remove o token de segurança
-    this.router.navigate(['/login']); // Volta para a tela de entrada
-  }
-
-
-  
-
-  onFileSelected(event: any) {
-    const arquivo = event.target.files[0];
-    if (arquivo) {
-      this.isProcessing = true;
-      this.ocr.lerNotaFiscal(arquivo).then(dados => {
-        this.confirmarImportacao(dados);
-        this.isProcessing = false;
-      });
-    }
-  }
-
-
-
-  confirmarImportacao(dados: any) {
-    this.dadosParaValidar = dados;
-    this.mostrarValidacao = true;
-  }
-
-  
-  salvarPedidoValidado(dadosFinais: any) {
-  this.api.registrarNovoPedido(dadosFinais).subscribe({
-    next: () => {
-      alert('Pedido importado com sucesso! Já está na sua lista. 🍕');
-      this.mostrarValidacao = false;
-      this.carregarDados(); // Recarrega a lista do motoboy
-    },
-    error: () => alert('Erro ao salvar. Verifique sua conexão.')
-  });
-}
-}
 </file>
 
 <file path="src/app/components/historico/historico.component.html">
@@ -1765,6 +1277,173 @@ export class LoginComponent {
 }
 </file>
 
+<file path="src/app/components/validar-scan/validar-scan.component.html">
+<div class="modal-overlay">
+  <div class="modal-card mobile-container">
+    <div class="modal-header">
+      <h2>🔍 Validar Pedido</h2>
+      <p>Ajuste os dados capturados da nota:</p>
+    </div>
+
+    <div class="modal-card">
+  <div class="logistica-badge" *ngIf="dadosLidos.distanciaKm">
+    <span>🏁 {{ dadosLidos.distanciaKm }} km</span>
+    <span>⏱️ {{ dadosLidos.tempoMin }} min</span>
+  </div>
+
+  <div class="form-group">
+    <label>Endereço de Entrega:</label>
+    <input type="text" [(ngModel)]="dadosLidos.endereco" (change)="recalcular()">
+  </div>
+  
+  </div>
+
+    <div class="form-body">
+      <div class="input-group">
+        <label>Endereço</label>
+        <input type="text" [(ngModel)]="dadosLidos.endereco" class="styled-input">
+      </div>
+
+      <div class="input-group">
+        <label>Valor (R$)</label>
+        <input type="number" [(ngModel)]="dadosLidos.valorTotal" class="styled-input">
+      </div>
+
+      <div class="input-group">
+        <label>Sabores</label>
+        <textarea [(ngModel)]="dadosLidos.sabores" class="styled-input"></textarea>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="cancelar()">Descartar</button>
+      <button class="btn-confirm" (click)="confirmar()">Salvar Pedido</button>
+    </div>
+  </div>
+</div>
+</file>
+
+<file path="src/app/components/validar-scan/validar-scan.component.scss">
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-card {
+  height: auto !important;
+  min-height: auto !important;
+  border-radius: 20px;
+  animation: slideUp 0.3s ease-out;
+}
+
+.form-group {
+  width: 100%;
+  margin-bottom: 15px;
+  label { font-size: 0.8rem; color: #666; font-weight: bold; }
+  input, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 1rem;
+  }
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  margin-top: 20px;
+}
+
+.btn-confirm { background: #28a745; color: white; border: none; padding: 15px; border-radius: 10px; font-weight: bold; }
+.btn-cancel { background: #eee; color: #666; border: none; padding: 15px; border-radius: 10px; }
+
+@keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+</file>
+
+<file path="src/app/components/validar-scan/validar-scan.component.spec.ts">
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { ValidarScanComponent } from './validar-scan.component';
+
+describe('ValidarScanComponent', () => {
+  let component: ValidarScanComponent;
+  let fixture: ComponentFixture<ValidarScanComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ValidarScanComponent]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(ValidarScanComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+</file>
+
+<file path="src/app/components/validar-scan/validar-scan.component.ts">
+import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ApiService } from '../../services/api.service'; // Importe o serviço
+
+@Component({
+  selector: 'app-validar-scan',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './validar-scan.component.html',
+  styleUrl: './validar-scan.component.scss'
+})
+export class ValidarScanComponent implements OnInit {
+  @Input() dadosLidos: any; 
+  @Output() aoConfirmar = new EventEmitter<any>();
+  @Output() aoCancelar = new EventEmitter<void>();
+
+  // Corrigido: Tipagem do serviço para injeção correta
+  constructor(private api: ApiService) {}
+
+  ngOnInit() {
+    this.recalcular(); // Inicia o cálculo ao abrir
+  }
+
+  // Corrigido: Adicionado o método que o HTML está chamando
+  recalcular() {
+    navigator.geolocation.getCurrentPosition((pos) => {
+      const coords = `${pos.coords.longitude},${pos.coords.latitude}`;
+      this.calcularDistancia(coords);
+    });
+  }
+
+  calcularDistancia(origem: string) {
+    // Corrigido: Tipagem do parâmetro 'res'
+    this.api.getEstimativaLogistica(origem, this.dadosLidos.endereco).subscribe({
+      next: (res: any) => {
+        this.dadosLidos.distanciaKm = (res.routes[0].distance / 1000).toFixed(1);
+        this.dadosLidos.tempoMin = Math.round(res.routes[0].duration / 60);
+      },
+      error: (err: any) => console.error('Erro no cálculo logístico:', err)
+    });
+  }
+
+  confirmar() { this.aoConfirmar.emit(this.dadosLidos); }
+  cancelar() { this.aoCancelar.emit(); }
+}
+</file>
+
 <file path="src/app/guards/role.guard.spec.ts">
 import { TestBed } from '@angular/core/testing';
 import { CanActivateFn } from '@angular/router';
@@ -1822,96 +1501,6 @@ describe('ApiService', () => {
 });
 </file>
 
-<file path="src/app/services/api.service.ts">
-import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-
-@Injectable({
-  providedIn: 'root'
-})
-export class ApiService {
-  // Endereço padrão do seu Spring Boot
-  private readonly API_URL = 'http://localhost:8080/api';
-
-  constructor(private http: HttpClient) { }
-
-  // Consome o endpoint GET /api/pedidos/disponiveis-para-entrega do seu PedidoController
-  getPedidosDisponiveis(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.API_URL}/pedidos/disponiveis-para-entrega`);
-  }
-
-  // Consome o endpoint PUT /api/pedidos/pegar-entrega/{idPedido}/{idMotoboy}
-  pegarEntrega(idPedido: string, idMotoboy: string): Observable<any> {
-    return this.http.put(`${this.API_URL}/pedidos/pegar-entrega/${idPedido}/${idMotoboy}`, {});
-  }
-
-  // Adicione este método dentro da classe ApiService
-  getMinhasEntregas(idMotoboy: string): Observable<any[]> {
-    return this.http.get<any[]>(`${this.API_URL}/pedidos/minhas-entregas-atuais/${idMotoboy}`);
-  }
-
-  // O método finalizar já existe no PedidoController [cite: 149]
-  finalizarEntrega(idPedido: string): Observable<any> {
-    return this.http.put(`${this.API_URL}/pedidos/finalizar-entrega/${idPedido}`, {});
-  }
-
-  // Adicione este método dentro da classe ApiService
-  login(credentials: any): Observable<any> {
-    // Verifique se a URL está exatamente como no seu AuthenticationController do Java
-    return this.http.post('http://localhost:8080/auth/login', credentials);
-  }
-
-  // Adicione este método ao seu src/app/services/api.service.ts
-  registrarUsuario(dados: any): Observable<any> {
-    return this.http.post('http://localhost:8080/auth/register', dados);
-  }
-
-  getGanhosDia(idMotoboy: string): Observable<any> {
-    return this.http.get(`${this.API_URL}/motoboys/${idMotoboy}/ganhos-dia`);
-  }
-
-  // Adicione este método ao seu src/app/services/api.service.ts
-  getHistoricoMotoboy(idMotoboy: string): Observable<any[]> {
-    // Consome o endpoint GET /api/pedidos/historico/{idMotoboy} do seu PedidoController
-    return this.http.get<any[]>(`${this.API_URL}/pedidos/historico/${idMotoboy}`);
-  }
-
-  // No api.service.ts
-  registrarNovoPedido(pedido: any): Observable<any> {
-    return this.http.post(`${this.API_URL}/pedidos/novo`, pedido);
-  }
-
-  // Busca o faturamento total do dia atual
-getFaturamentoHoje(): Observable<number> {
-  const hoje = new Date().toISOString().split('T')[0];
-  // O seu backend espera LocalDateTime, então mandamos o início e fim do dia
-  return this.http.get<number>(`${this.API_URL}/pedidos/faturamento?inicio=${hoje}T00:00:00&fim=${hoje}T23:59:59`);
-}
-
-// Busca pedidos que estão na fila há muito tempo
-  getPedidosAtrasados(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.API_URL}/pedidos/atrasados`);
-  }
-
-  // Busca a lista de motoboys que não estão em rota no momento
-  getMotoboysLivres(): Observable<any[]> {
-    // Consome o endpoint que utiliza a query @Query no MotoboyRepository 
-    return this.http.get<any[]>(`${this.API_URL}/motoboys/livres`);
-  }
-
-  // No api.service.ts
-  getEstimativaLogistica(origem: string, destino: string): Observable<any> {
-    // Usaremos o OSRM (Open Source Routing Machine) que é gratuito
-    const url = `https://router.project-osrm.org/route/v1/driving/${origem};${destino}?overview=false`;
-    return this.http.get(url);
-  }
-
-
-
-}
-</file>
-
 <file path="src/app/services/auth.interceptor.spec.ts">
 import { TestBed } from '@angular/core/testing';
 import { HttpInterceptorFn } from '@angular/common/http';
@@ -1945,6 +1534,125 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   }
   return next(req);
 };
+</file>
+
+<file path="src/app/services/ocr.service.ts">
+import { Injectable } from '@angular/core';
+import { createWorker, Worker } from 'tesseract.js';
+
+@Injectable({ providedIn: 'root' })
+export class OcrService {
+  private worker?: Worker;
+  private isReady = false;
+
+  constructor() {
+    this.inicializarMotor();
+  }
+
+  private async inicializarMotor() {
+    this.worker = await createWorker('por', 1, {
+      logger: m => console.log('Status OCR:', m.status),
+    });
+    this.isReady = true;
+    console.log('🚀 Motor de OCR pronto para alta performance!');
+  }
+
+  async lerNotaFiscal(imagem: File): Promise<any> {
+    if (!this.isReady || !this.worker) {
+      throw new Error('O motor ainda está aquecendo. Aguarde um segundo.');
+    }
+
+    const { data: { text } } = await this.worker.recognize(imagem);
+    return this.extrairDados(text);
+  }
+
+  private extrairDados(texto: string): any {
+    return {
+      // Agora os métodos existem e o erro sumirá
+      endereco: this.identificarEndereco(texto),
+      valorTotal: this.identificarValor(texto),
+      sabores: "Scan Rápido",
+      formaPagamento: "A DEFINIR"
+    };
+  }
+
+  // MÉTODO ADICIONADO PARA CORRIGIR O ERRO
+  private identificarEndereco(texto: string): string {
+    const regex = /(Rua|Av|Avenida|Praça|Travessa)\s+.*?(?=\n|,|$)/gi;
+    const match = texto.match(regex);
+    return match ? match[0] : 'Endereço não identificado';
+  }
+
+  // MÉTODO ADICIONADO PARA CORRIGIR O ERRO
+  private identificarValor(texto: string): number {
+    const regex = /(?:TOTAL|R\$)\s*[:=]?\s*(\d+[.,]\d{2})/gi;
+    const match = regex.exec(texto);
+    return match ? parseFloat(match[1].replace(',', '.')) : 0;
+  }
+
+  async terminarMotor() {
+    if (this.worker) {
+      await this.worker.terminate();
+      this.isReady = false;
+    }
+  }
+}
+</file>
+
+<file path="src/app/services/theme.service.spec.ts">
+import { TestBed } from '@angular/core/testing';
+
+import { ThemeService } from './theme.service';
+
+describe('ThemeService', () => {
+  let service: ThemeService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(ThemeService);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+});
+</file>
+
+<file path="src/app/services/theme.service.ts">
+import { Injectable } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class ThemeService {
+  private darkMode = false;
+
+  constructor() {
+    // Tenta carregar a preferência salva
+    const saved = localStorage.getItem('theme');
+    this.darkMode = saved ? saved === 'dark' : this.isNightTime();
+    this.aplicarTema();
+  }
+
+  toggleTheme() {
+    this.darkMode = !this.darkMode;
+    localStorage.setItem('theme', this.darkMode ? 'dark' : 'light');
+    this.aplicarTema();
+  }
+
+  private aplicarTema() {
+    if (this.darkMode) {
+      document.body.classList.add('dark-mode');
+    } else {
+      document.body.classList.remove('dark-mode');
+    }
+  }
+
+  private isNightTime(): boolean {
+    const hora = new Date().getHours();
+    return hora >= 18 || hora <= 6;
+  }
+
+  get isDark(): boolean { return this.darkMode; }
+}
 </file>
 
 <file path="src/index.html">
@@ -2146,6 +1854,47 @@ bootstrapApplication(AppComponent, appConfig)
 }
 </file>
 
+<file path="package.json">
+{
+  "name": "app-entrega-pizza-front",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test"
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/common": "^19.2.0",
+    "@angular/compiler": "^19.2.0",
+    "@angular/core": "^19.2.0",
+    "@angular/forms": "^19.2.0",
+    "@angular/platform-browser": "^19.2.0",
+    "@angular/platform-browser-dynamic": "^19.2.0",
+    "@angular/router": "^19.2.0",
+    "rxjs": "~7.8.0",
+    "tesseract.js": "^7.0.0",
+    "tslib": "^2.3.0",
+    "zone.js": "~0.15.0"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "^19.2.20",
+    "@angular/cli": "^19.2.20",
+    "@angular/compiler-cli": "^19.2.0",
+    "@types/jasmine": "~5.1.0",
+    "jasmine-core": "~5.6.0",
+    "karma": "~6.4.0",
+    "karma-chrome-launcher": "~3.2.0",
+    "karma-coverage": "~2.2.0",
+    "karma-jasmine": "~5.1.0",
+    "karma-jasmine-html-reporter": "~2.1.0",
+    "typescript": "~5.7.2"
+  }
+}
+</file>
+
 <file path="src/app/app.component.html">
 <router-outlet></router-outlet>
 </file>
@@ -2220,38 +1969,6 @@ header {
 }
 </file>
 
-<file path="src/app/app.component.ts">
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-
-@Component({
-  selector: 'app-root',
-  standalone: true,
-  imports: [RouterOutlet],
-  templateUrl: './app.component.html',
-  styleUrl: './app.component.scss'
-})
-export class AppComponent {
-  // AppComponent agora é apenas o hospedeiro das rotas
-
-
-  ngOnInit() {
-    this.verificarModoNoturno();
-  }
-
-  verificarModoNoturno() {
-    const hora = new Date().getHours();
-    // Ativa entre 18h e 6h da manhã
-    if (hora >= 18 || hora <= 6) {
-      document.body.classList.add('dark-mode');
-    } else {
-      document.body.classList.remove('dark-mode');
-    }
-  }
-
-}
-</file>
-
 <file path="src/app/app.config.ts">
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
@@ -2306,97 +2023,454 @@ export const routes: Routes = [
 ];
 </file>
 
+<file path="src/app/components/dashboard/dashboard.component.html">
+<div class="mobile-container dashboard">
+  <header class="dash-header">
+    <div class="header-left">
+      <h1>Olá, {{ isAdmin ? 'Gestor' : 'Motoboy' }}! 🛵</h1>
+    </div>
+    
+    <div class="header-actions">
+      <button *ngIf="isAdmin" class="btn-admin-reentry" routerLink="/admin">
+        ⚙️ Painel Admin
+      </button>
+      
+      <button class="btn-theme" (click)="toggleTheme()">{{ isDark ? '☀️' : '🌙' }}</button>
+      <button class="btn-icon-exit" (click)="logout()">🚪</button>
+    </div>
+  </header>
+
+  <section class="ganhos-card card">
+    <div class="stat-item">
+      <span>Entregas hoje</span>
+      <strong>{{ ganhosHoje.totalEntregas }}</strong>
+    </div>
+    <div class="divider-v"></div>
+    <div class="stat-item">
+      <span>Total estimado</span>
+      <strong class="valor">{{ ganhosHoje.valorEstimado | currency:'BRL' }}</strong>
+    </div>
+  </section>
+
+  <ng-container *ngIf="!isAdmin">
+    <section class="section">
+      <div class="card import-card">
+        <h3>📸 Importar Nota</h3>
+        <label class="btn-scan" [class.disabled]="isProcessing">
+          {{ isProcessing ? 'Lendo...' : 'Escanear Nota' }}
+          <input type="file" accept="image/*" (change)="onFileSelected($event)" [disabled]="isProcessing" hidden>
+        </label>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">📦 Pedidos Disponíveis</h2>
+      <div *ngIf="!isLoading">
+        <div *ngFor="let p of pedidosDisponiveis" class="card-mobile">
+          <div class="card-info">
+            <span class="sabores">{{ p.sabores }}</span>
+            <span class="cliente">{{ p.nomeCliente }}</span>
+          </div>
+          <button class="btn-action accept" (click)="aceitarPedido(p.id)">Pegar</button>
+        </div>
+      </div>
+    </section>
+  </ng-container>
+
+  <section class="section" *ngIf="isAdmin" style="text-align: center; padding: 40px 20px;">
+    <p style="color: #888; font-style: italic; font-size: 0.9rem;">
+      Você está visualizando a tela operacional.<br>
+      Use o botão <strong>Painel Admin</strong> acima para voltar.
+    </p>
+  </section>
+</div>
+</file>
+
+<file path="src/app/components/dashboard/dashboard.component.ts">
+import { Component, OnInit, OnDestroy } from '@angular/core'; // Adicionado OnDestroy
+import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+import { Subscription, interval } from 'rxjs'; // Adicionado interval aqui
+import { ApiService } from '../../services/api.service';
+import { OcrService } from '../../services/ocr.service';
+import { ThemeService } from '../../services/theme.service';
+
+@Component({
+  selector: 'app-dashboard',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './dashboard.component.html',
+  styleUrl: './dashboard.component.scss'
+})
+export class DashboardComponent implements OnInit {
+  pedidosDisponiveis: any[] = [];
+  minhasEntregasAtuais: any[] = [];
+  ganhosHoje: any = { totalEntregas: 0, valorEstimado: 0 };
+  
+  isProcessing = false;
+  isLoading = true;
+
+  mostrarValidacao = false;
+  dadosParaValidar: any;
+
+ // Adicione ou verifique se existe dentro da classe DashboardComponent
+  get isAdmin(): boolean {
+    const role = localStorage.getItem('role');
+    return role === 'ADMIN';
+  }
+
+ 
+  idMotoboyLogado = localStorage.getItem('motoboyId') || '';
+
+  // Importe o ThemeService no construtor
+constructor(
+  private api: ApiService, 
+  private router: Router,
+  private ocr: OcrService,
+  private theme: ThemeService // Adicionado aqui
+) {}
+
+toggleTheme() { this.theme.toggleTheme(); }
+get isDark() { return this.theme.isDark; }
+
+ 
+  private pollingSub?: Subscription;
+
+  ngOnInit(): void {
+  this.carregarDados();
+  // Configura a verificação automática a cada 10 segundos
+  this.pollingSub = interval(10000).subscribe(() => {
+    this.verificarNovosPedidos();
+  });
+  }
+
+// Para economizar recursos, cancelamos o polling quando sair da tela
+  ngOnDestroy(): void {
+    this.pollingSub?.unsubscribe();
+  }
+
+  verificarNovosPedidos(): void {
+    this.api.getPedidosDisponiveis().subscribe(dados => {
+      // Se a lista aumentou, podemos emitir um alerta sonoro ou visual
+      if (dados.length > this.pedidosDisponiveis.length) {
+        console.log("Novo pedido na cozinha! 🍕");
+      }
+      this.pedidosDisponiveis = dados;
+    });
+  }
+
+  
+  carregarDados(): void {
+    this.isLoading = true; // Inicia a animação
+    
+    // Simulamos um pequeno delay para a animação ser visível ou apenas esperamos a API
+    this.api.getPedidosDisponiveis().subscribe({
+      next: (dados) => {
+        this.pedidosDisponiveis = dados;
+        // Quando os dados chegam, paramos a animação
+        setTimeout(() => this.isLoading = false, 500); 
+      },
+      error: () => this.isLoading = false
+    });
+  
+  }
+
+  aceitarPedido(id: string): void {
+    this.api.pegarEntrega(id, this.idMotoboyLogado).subscribe(() => {
+      alert('Pedido aceito! 🛵');
+      this.carregarDados();
+    });
+  }
+
+  finalizar(id: string): void {
+    this.api.finalizarEntrega(id).subscribe(() => {
+      alert('Entrega concluída! 🍕');
+      this.carregarDados();
+    });
+  }
+
+  logout(): void {
+    localStorage.removeItem('token'); // Remove o token de segurança
+    this.router.navigate(['/login']); // Volta para a tela de entrada
+  }
+
+
+
+  confirmarImportacao(dados: any) {
+    this.dadosParaValidar = dados;
+    this.mostrarValidacao = true;
+  }
+
+  
+  salvarPedidoValidado(dadosFinais: any) {
+  this.api.registrarNovoPedido(dadosFinais).subscribe({
+    next: () => {
+      alert('Pedido importado com sucesso! Já está na sua lista. 🍕');
+      this.mostrarValidacao = false;
+      this.carregarDados(); // Recarrega a lista do motoboy
+    },
+    error: () => alert('Erro ao salvar. Verifique sua conexão.')
+  });
+}
+
+
+onFileSelected(event: any) {
+  const arquivo = event.target.files[0];
+  if (arquivo) {
+    this.isProcessing = true;
+    this.ocr.lerNotaFiscal(arquivo)
+      .then(dados => {
+        // Se extraiu informações válidas, confirma
+        if (dados.valorTotal > 0 || dados.endereco !== 'Endereço não identificado') {
+          alert('✅ Nota lida com sucesso!');
+          this.confirmarImportacao(dados);
+        } else {
+          alert('⚠️ Não conseguimos ler os dados. Tente uma foto mais clara.');
+        }
+      })
+      .catch(() => alert('❌ Erro técnico no processamento da imagem.'))
+      .finally(() => this.isProcessing = false);
+  }
+}
+
+
+
+}
+</file>
+
+<file path="src/app/services/api.service.ts">
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ApiService {
+  // Endereço padrão do seu Spring Boot
+  private readonly API_URL = 'http://localhost:8080/api';
+
+  constructor(private http: HttpClient) { }
+
+  // Consome o endpoint GET /api/pedidos/disponiveis-para-entrega do seu PedidoController
+  getPedidosDisponiveis(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.API_URL}/pedidos/disponiveis-para-entrega`);
+  }
+
+  // Consome o endpoint PUT /api/pedidos/pegar-entrega/{idPedido}/{idMotoboy}
+  pegarEntrega(idPedido: string, idMotoboy: string): Observable<any> {
+    return this.http.put(`${this.API_URL}/pedidos/pegar-entrega/${idPedido}/${idMotoboy}`, {});
+  }
+
+  // Adicione este método dentro da classe ApiService
+  getMinhasEntregas(idMotoboy: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.API_URL}/pedidos/minhas-entregas-atuais/${idMotoboy}`);
+  }
+
+  // O método finalizar já existe no PedidoController [cite: 149]
+  finalizarEntrega(idPedido: string): Observable<any> {
+    return this.http.put(`${this.API_URL}/pedidos/finalizar-entrega/${idPedido}`, {});
+  }
+
+  // Adicione este método dentro da classe ApiService
+  login(credentials: any): Observable<any> {
+    // Verifique se a URL está exatamente como no seu AuthenticationController do Java
+    return this.http.post('http://localhost:8080/auth/login', credentials);
+  }
+
+  // Adicione este método ao seu src/app/services/api.service.ts
+  registrarUsuario(dados: any): Observable<any> {
+    return this.http.post('http://localhost:8080/auth/register', dados);
+  }
+
+  getGanhosDia(idMotoboy: string): Observable<any> {
+    return this.http.get(`${this.API_URL}/motoboys/${idMotoboy}/ganhos-dia`);
+  }
+
+  // Adicione este método ao seu src/app/services/api.service.ts
+  getHistoricoMotoboy(idMotoboy: string): Observable<any[]> {
+    // Consome o endpoint GET /api/pedidos/historico/{idMotoboy} do seu PedidoController
+    return this.http.get<any[]>(`${this.API_URL}/pedidos/historico/${idMotoboy}`);
+  }
+
+  // No api.service.ts
+  registrarNovoPedido(pedido: any): Observable<any> {
+    return this.http.post(`${this.API_URL}/pedidos/novo`, pedido);
+  }
+
+  // Busca o faturamento total do dia atual
+getFaturamentoHoje(): Observable<number> {
+  const hoje = new Date().toISOString().split('T')[0];
+  // O seu backend espera LocalDateTime, então mandamos o início e fim do dia
+  return this.http.get<number>(`${this.API_URL}/pedidos/faturamento?inicio=${hoje}T00:00:00&fim=${hoje}T23:59:59`);
+}
+
+// Busca pedidos que estão na fila há muito tempo
+  getPedidosAtrasados(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.API_URL}/pedidos/atrasados`);
+  }
+
+  // Busca a lista de motoboys que não estão em rota no momento
+  getMotoboysLivres(): Observable<any[]> {
+    // Consome o endpoint que utiliza a query @Query no MotoboyRepository 
+    return this.http.get<any[]>(`${this.API_URL}/motoboys/livres`);
+  }
+
+  // No api.service.ts
+  getEstimativaLogistica(origem: string, destino: string): Observable<any> {
+    // Usaremos o OSRM (Open Source Routing Machine) que é gratuito
+    const url = `https://router.project-osrm.org/route/v1/driving/${origem};${destino}?overview=false`;
+    return this.http.get(url);
+  }
+
+
+  getTodosPedidos(): Observable<any> {
+    return this.http.get(`${this.API_URL}/pedidos`);
+  }
+
+  // Novo método para o Admin
+  cancelarPedido(id: string): Observable<void> {
+    // Utiliza o ID do pedido para marcar como CANCELADO no backend
+    return this.http.delete<void>(`${this.API_URL}/pedidos/${id}`);
+  }
+
+  getEficienciaMotoboys(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.API_URL}/pedidos/ranking-eficiencia`);
+  }
+
+
+
+}
+</file>
+
+<file path="src/app/app.component.ts">
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [RouterOutlet],
+  templateUrl: './app.component.html',
+  styleUrl: './app.component.scss'
+})
+export class AppComponent {
+  // AppComponent agora é apenas o hospedeiro das rotas
+
+
+  ngOnInit() {
+    this.verificarModoNoturno();
+  }
+
+  verificarModoNoturno() {
+    const hora = new Date().getHours();
+    // Ativa entre 18h e 6h da manhã
+    if (hora >= 18 || hora <= 6) {
+      document.body.classList.add('dark-mode');
+    } else {
+      document.body.classList.remove('dark-mode');
+    }
+  }
+
+}
+</file>
+
 <file path="src/styles.scss">
+/* CONFIGURAÇÃO BASE */
+* { box-sizing: border-box; }
+
 body {
   margin: 0;
-  background-color: #f4f4f4;
+  background-color: #f4f7f6;
   display: flex;
   justify-content: center;
 }
 
 .mobile-container {
   width: 100%;
-  max-width: 480px; // Largura máxima de um smartphone grande
+  max-width: 450px;
   min-height: 100vh;
   background: white;
   padding: 20px;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.auth-form {
-  width: 100%;
   display: flex;
   flex-direction: column;
   gap: 15px;
-  margin-top: 30px;
-
-  input, select, button {
-    padding: 15px;
-    border-radius: 8px;
-    border: 1px solid #ddd;
-    font-size: 16px; // Evita zoom automático no iOS
-  }
-
-  button {
-    background-color: #d32f2f;
-    color: white;
-    font-weight: bold;
-    border: none;
-    cursor: pointer;
-  }
 }
 
+/* CABEÇALHO ALINHADO */
+.dash-header, .main-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #eee;
 
-// Estilos padrão do Modo Noturno
-body.dark-mode {
-  background-color: #121212 !important;
-  color: #e0e0e0 !important;
-
-  .mobile-container, .card, .card-mobile, .item-historico, .modal-card {
-    background-color: #1e1e1e !important;
-    color: #ffffff !important;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.3) !important;
-    border: 1px solid #333 !important;
-  }
-
-  .section-title, .label, p { color: #bbb !important; }
-  
-  input, select, textarea {
-    background-color: #2c2c2c !important;
-    color: white !important;
-    border-color: #444 !important;
-  }
-  
-  .btn-outline { border-color: #ff4757; color: #ff4757; }
+  h1 { margin: 0; font-size: 1.2rem; color: #2d3436; flex: 1; }
 }
 
-.btn-theme {
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ESTILO DO BOTÃO DE VOLTA (ADMIN) */
+.btn-admin-reentry {
+  background: #2d3436;
+  color: white;
+  border: none;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 18px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+
+  &:hover { background: #000; }
+}
+
+/* BOTÃO VER MOTOBOY (NA TELA ADMIN) */
+.btn-outline-small {
   background: transparent;
-  border: 1px solid #ddd;
+  border: 1.5px solid #d32f2f;
+  color: #d32f2f;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 18px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+/* BOTÕES CIRCULARES */
+.btn-theme, .btn-icon-exit {
+  width: 38px; height: 38px;
   border-radius: 50%;
-  width: 35px;
-  height: 35px;
-  font-size: 1.2rem;
+  border: 1px solid #ddd;
+  background: white;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.3s ease;
-  margin-left: 10px;
 }
 
-// No dark mode, a borda do botão brilha um pouco
-body.dark-mode .btn-theme {
-  border-color: #555;
-  background: #2c2c2c;
-}
+.btn-icon-exit { background: #fff1f1; border-color: #ffdbdb; }
 
-.header-left {
-  display: flex;
-  align-items: center;
+/* MODO NOTURNO */
+body.dark-mode {
+  background-color: #121212;
+  .mobile-container { background-color: #1a1a1a; color: white; }
+  h1 { color: white !important; }
+  .card { background-color: #242424 !important; }
+  .btn-theme, .btn-icon-exit { background: #333; border-color: #444; color: white; }
 }
 </file>
 

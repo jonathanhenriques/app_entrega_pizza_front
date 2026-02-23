@@ -1,82 +1,60 @@
 <div class="mobile-container dashboard">
   <header class="dash-header">
+    <div class="header-left">
+      <h1>Olá, {{ isAdmin ? 'Gestor' : 'Motoboy' }}! 🛵</h1>
+    </div>
     
-  <div class="header-left">
-    <h1>Olá, Motoboy! 🛵</h1>
-    <button class="btn-theme" (click)="toggleTheme()">
-      {{ isDark ? '☀️' : '🌙' }}
-    </button>
-  </div>
-  <button class="btn-sair" (click)="logout()">Sair</button>
-</header>
-  
-
-  <section class="ganhos-card">
-  <div>
-    <span>Entregas hoje: </span>
-    <strong>{{ ganhosHoje.totalEntregas }}</strong>
-  </div>
-  <div class="divider-v"></div>
-  <div>
-    <span>Total estimado: </span>
-    <strong class="valor">{{ ganhosHoje.valorEstimado | currency:'BRL' }}</strong>
-  </div>
-</section>
-
-<section class="section">
-  <h2 class="section-title">📦 Pedidos Disponíveis</h2>
-
-  <div *ngIf="isLoading">
-    <div class="card-mobile skeleton-card" *ngFor="let i of [1,2,3]">
-      <div class="skeleton-line title"></div>
-      <div class="skeleton-line subtitle"></div>
+    <div class="header-actions">
+      <button *ngIf="isAdmin" class="btn-admin-reentry" routerLink="/admin">
+        ⚙️ Painel Admin
+      </button>
+      
+      <button class="btn-theme" (click)="toggleTheme()">{{ isDark ? '☀️' : '🌙' }}</button>
+      <button class="btn-icon-exit" (click)="logout()">🚪</button>
     </div>
-  </div>
+  </header>
 
-  <div *ngIf="!isLoading">
-    <div *ngFor="let p of pedidosDisponiveis" class="card-mobile">
-      <div class="card-info">
-        <span class="sabores">{{ p.sabores }}</span>
-        <span class="cliente">{{ p.nomeCliente }}</span>
-      </div>
-      <button class="btn-action accept" (click)="aceitarPedido(p.id)">Pegar</button>
+  <section class="ganhos-card card">
+    <div class="stat-item">
+      <span>Entregas hoje</span>
+      <strong>{{ ganhosHoje.totalEntregas }}</strong>
     </div>
-  </div>
-</section>
-
-
-
-  <hr class="divider">
-
-  <section class="section">
-    <h2 class="section-title">🚩 Em Entrega</h2>
-    <div *ngFor="let e of minhasEntregasAtuais" class="card-mobile delivery">
-      <div class="card-info">
-        <span class="address">📍 {{ e.endereco }}</span> 
-        <span class="payment">💵 {{ e.formaPagamento }}</span> 
-      </div>
-      <div class="card-actions">
-        <a [href]="e.linkMaps" target="_blank" class="btn-map">Ver Mapa</a> 
-        <button class="btn-action complete" (click)="finalizar(e.id)">Concluir</button>
-      </div>
+    <div class="divider-v"></div>
+    <div class="stat-item">
+      <span>Total estimado</span>
+      <strong class="valor">{{ ganhosHoje.valorEstimado | currency:'BRL' }}</strong>
     </div>
   </section>
 
-  <section class="section">
-  <div class="card import-card">
-    <h3>📸 Importar Nota Fiscal</h3>
-    <p>Tire uma foto da nota para preencher o pedido automaticamente.</p>
-    
-    <label class="btn-scan">
-      <button>Escanear Nota</button>
-      <input type="file" accept="image/*" capture="environment" (change)="onFileSelected($event)" hidden>
-    </label>
-    
-    <div *ngIf="isProcessing" class="loading-ocr">
-      Lendo informações... ⏳
-    </div>
-  </div>
-</section>
+  <ng-container *ngIf="!isAdmin">
+    <section class="section">
+      <div class="card import-card">
+        <h3>📸 Importar Nota</h3>
+        <label class="btn-scan" [class.disabled]="isProcessing">
+          {{ isProcessing ? 'Lendo...' : 'Escanear Nota' }}
+          <input type="file" accept="image/*" (change)="onFileSelected($event)" [disabled]="isProcessing" hidden>
+        </label>
+      </div>
+    </section>
 
-  
-</div> 
+    <section class="section">
+      <h2 class="section-title">📦 Pedidos Disponíveis</h2>
+      <div *ngIf="!isLoading">
+        <div *ngFor="let p of pedidosDisponiveis" class="card-mobile">
+          <div class="card-info">
+            <span class="sabores">{{ p.sabores }}</span>
+            <span class="cliente">{{ p.nomeCliente }}</span>
+          </div>
+          <button class="btn-action accept" (click)="aceitarPedido(p.id)">Pegar</button>
+        </div>
+      </div>
+    </section>
+  </ng-container>
+
+  <section class="section" *ngIf="isAdmin" style="text-align: center; padding: 40px 20px;">
+    <p style="color: #888; font-style: italic; font-size: 0.9rem;">
+      Você está visualizando a tela operacional.<br>
+      Use o botão <strong>Painel Admin</strong> acima para voltar.
+    </p>
+  </section>
+</div>

@@ -1,68 +1,75 @@
 <div class="mobile-container admin-dashboard">
   <header class="main-header">
-    <div class="title-group">
-      <h1>Cozinha & Gestão</h1>
-      <span class="badge">Painel Admin</span>
+    <div class="title-group"><h1>Gestão Total 🍕</h1></div>
+    <div class="header-actions">
+      <button class="btn-outline-small" routerLink="/dashboard">Ver Motoboy</button>
+      <button class="btn-theme" (click)="toggleTheme()">{{ isDark ? '☀️' : '🌙' }}</button>
+      <button class="btn-icon-exit" (click)="logout()">🚪</button>
     </div>
-    <button class="btn-icon-back" routerLink="/dashboard" title="Voltar">
-      <span class="emoji">⬅️</span>
-    </button>
   </header>
 
-  <section class="stats-container">
-    <div class="card stat-card primary">
-      <span class="label">Faturamento Hoje</span>
-      <strong class="value">{{ faturamentoTotal | currency:'BRL' }}</strong>
+  <section class="stats-container card" style="display: flex; justify-content: space-around; text-align: center;">
+    <div class="stat-box">
+      <span class="label">Faturamento </span>
+      <strong style="color: #2ecc71;">{{ faturamentoTotal | currency:'BRL' }}</strong>
     </div>
-    
-    <div class="card stat-card" [class.danger]="pedidosAtrasados.length > 0">
-      <span class="label">Pedidos em Atraso</span>
-      <strong class="value">{{ pedidosAtrasados.length }}</strong>
+    <div class="divider-v" style="width: 1px; background: #eee; height: 30px; align-self: center;"></div>
+    <div class="stat-box">
+      <span class="label">Atrasos </span>
+      <strong style="color: #e74c3c;">{{ pedidosAtrasados.length }}</strong>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">📊 Fluxo de Pedidos</h2>
+    <div class="card monitor-lista" style="max-height: 350px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;">
+      <div *ngFor="let p of todosPedidos" class="pedido-monitor-item" 
+           style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0f0f0;">
+        <div class="p-info">
+          <strong style="font-size: 0.9rem; display: block;">{{ p.nomeCliente }}</strong>
+          <small style="color: #666;">{{ p.sabores }}</small>
+        </div>
+        <div class="p-actions" style="text-align: right; display: flex; align-items: center; gap: 12px;">
+          <div style="display: flex; flex-direction: column; align-items: flex-end;">
+            <span class="status-badge" [ngClass]="p.status.toLowerCase()">{{ p.status }}</span>
+            <small *ngIf="p.motoboyNome" style="font-size: 0.7rem; font-weight: bold; margin-top: 2px;">🛵 {{ p.motoboyNome }}</small>
+          </div>
+          <button *ngIf="p.status !== 'ENTREGUE' && p.status !== 'CANCELADO'" 
+                  (click)="confirmarCancelamento(p.id)"
+                  style="background: none; border: none; font-size: 1.1rem; cursor: pointer; padding: 5px;">🗑️</button>
+        </div>
+      </div>
+      <div *ngIf="todosPedidos.length === 0" style="text-align: center; padding: 20px; color: #888;">
+        Sem pedidos registrados hoje.
+      </div>
     </div>
   </section>
 
   <section class="section">
     <h2 class="section-title">🛵 Motoboys Online</h2>
-    <div class="motoboys-list">
-      @for (m of motoboysLivres; track m.id) {
-        <div class="motoboy-badge">
-          <span class="status-indicator"></span>
-          <div class="motoboy-info">
-            <strong>{{ m.nome }}</strong>
-            <small>{{ m.telefone }}</small>
-          </div>
-        </div>
-      } @empty {
-        <div class="empty-state">
-          <p>Todos os motoboys estão na rua! 💨</p>
-        </div>
-      }
+    <div class="motoboys-list" style="display: flex; flex-wrap: wrap; gap: 8px;">
+      <div *ngFor="let m of motoboysLivres" class="motoboy-badge" 
+           style="background: #e8f5e9; border: 1px solid #c8e6c9; border-radius: 20px; padding: 5px 12px; display: flex; align-items: center; gap: 8px;">
+        <span style="width: 8px; height: 8px; background: #00b894; border-radius: 50%;"></span>
+        <strong style="font-size: 0.8rem;">{{ m.nome }}</strong>
+      </div>
+      <p *ngIf="motoboysLivres.length === 0" style="font-size: 0.8rem; color: #888;">Nenhum motoboy disponível no momento.</p>
     </div>
   </section>
 
   <section class="section">
-    <h2 class="section-title">🆕 Lançar Novo Pedido</h2>
-    <div class="card form-card">
-      <div class="input-group">
-        <input #cliente type="text" placeholder="Nome do Cliente" class="styled-input">
-        <input #telefone type="text" placeholder="Telefone" class="styled-input">
+    <h2 class="section-title">🏆 Top Eficiência</h2>
+    <div class="card ranking-card">
+      <div *ngFor="let m of rankingEficiencia; let i = index" class="ranking-item">
+        <span class="posicao">{{ i + 1 }}º</span>
+        <div class="info-m">
+          <strong>{{ m.nome }}</strong>
+          <small>{{ m.entregas }} entregas</small>
+        </div>
+        <div class="tempo-medio" [class.fast]="m.media <= 20">
+          ⚡ {{ m.media }} min
+        </div>
       </div>
-      
-      <input #endereco type="text" placeholder="Endereço de Entrega" class="styled-input">
-      <input #sabores type="text" placeholder="Sabores (ex: Mussarela, Bacon)" class="styled-input">
-      
-      <div class="input-group">
-        <input #valor type="number" placeholder="Valor Total (R$)" class="styled-input">
-        <select #pagamento class="styled-input select-input">
-          <option value="DINHEIRO">💵 Dinheiro</option>
-          <option value="CARTAO">💳 Cartão</option>
-          <option value="PIX">📱 PIX</option>
-        </select>
-      </div>
-
-      <button class="btn-submit" (click)="criarPedido(cliente.value, endereco.value, telefone.value, sabores.value, valor.value, pagamento.value)">
-        Confirmar e Enviar para Cozinha
-      </button>
     </div>
   </section>
 </div>
