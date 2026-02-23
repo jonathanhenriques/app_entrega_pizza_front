@@ -1,0 +1,72 @@
+<div class="mobile-container dashboard">
+  <header class="dash-header">
+    <h1>Olá, Motoboy! 🛵</h1>
+    <button class="btn-sair" (click)="logout()">Sair</button>
+  </header>
+
+  <section class="ganhos-card">
+  <div>
+    <span>Entregas hoje</span>
+    <strong>{{ ganhosHoje.totalEntregas }}</strong>
+  </div>
+  <div class="divider-v"></div>
+  <div>
+    <span>Total estimado</span>
+    <strong class="valor">{{ ganhosHoje.valorEstimado | currency:'BRL' }}</strong>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">📦 Pedidos Disponíveis</h2>
+
+  <div *ngIf="isLoading">
+    <div class="card-mobile skeleton-card" *ngFor="let i of [1,2,3]">
+      <div class="skeleton-line title"></div>
+      <div class="skeleton-line subtitle"></div>
+    </div>
+  </div>
+
+  <div *ngIf="!isLoading">
+    <div *ngFor="let p of pedidosDisponiveis" class="card-mobile">
+      <div class="card-info">
+        <span class="sabores">{{ p.sabores }}</span>
+        <span class="cliente">{{ p.nomeCliente }}</span>
+      </div>
+      <button class="btn-action accept" (click)="aceitarPedido(p.id)">Pegar</button>
+    </div>
+  </div>
+</section>
+
+  <!-- <section class="section">
+    <h2 class="section-title">📦 Pedidos Disponíveis</h2>
+    <div *ngIf="pedidosDisponiveis.length === 0" class="empty-msg">
+      Buscando novas pizzas na cozinha... 🍕
+    </div>
+    
+    <div *ngFor="let p of pedidosDisponiveis" class="card-mobile">
+      <div class="card-info">
+        <span class="sabores">{{ p.sabores }}</span>
+        <span class="cliente">{{ p.nomeCliente }}</span>
+      </div>
+      <button class="btn-action accept" (click)="aceitarPedido(p.id)">Pegar</button>
+    </div>
+  </section> -->
+
+  <hr class="divider">
+
+  <section class="section">
+    <h2 class="section-title">🚩 Em Entrega</h2>
+    <div *ngFor="let e of minhasEntregasAtuais" class="card-mobile delivery">
+      <div class="card-info">
+        <span class="address">📍 {{ e.endereco }}</span> 
+        <span class="payment">💵 {{ e.formaPagamento }}</span> 
+      </div>
+      <div class="card-actions">
+        <a [href]="e.linkMaps" target="_blank" class="btn-map">Ver Mapa</a> 
+        <button class="btn-action complete" (click)="finalizar(e.id)">Concluir</button>
+      </div>
+    </div>
+  </section>
+
+  
+</div> 

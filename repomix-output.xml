@@ -1,0 +1,1886 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+.editorconfig
+.gitignore
+angular.json
+package.json
+proxy.conf.json
+public/favicon.ico
+README.md
+src/app/app.component.html
+src/app/app.component.scss
+src/app/app.component.spec.ts
+src/app/app.component.ts
+src/app/app.config.ts
+src/app/app.routes.ts
+src/app/auth.guard.spec.ts
+src/app/auth.guard.ts
+src/app/components/admin-dashboard/admin-dashboard.component.html
+src/app/components/admin-dashboard/admin-dashboard.component.scss
+src/app/components/admin-dashboard/admin-dashboard.component.spec.ts
+src/app/components/admin-dashboard/admin-dashboard.component.ts
+src/app/components/cadastro/cadastro.component.html
+src/app/components/cadastro/cadastro.component.scss
+src/app/components/cadastro/cadastro.component.spec.ts
+src/app/components/cadastro/cadastro.component.ts
+src/app/components/dashboard/dashboard.component.html
+src/app/components/dashboard/dashboard.component.scss
+src/app/components/dashboard/dashboard.component.spec.ts
+src/app/components/dashboard/dashboard.component.ts
+src/app/components/historico/historico.component.html
+src/app/components/historico/historico.component.scss
+src/app/components/historico/historico.component.spec.ts
+src/app/components/historico/historico.component.ts
+src/app/components/login/login.component.html
+src/app/components/login/login.component.scss
+src/app/components/login/login.component.spec.ts
+src/app/components/login/login.component.ts
+src/app/guards/role.guard.spec.ts
+src/app/guards/role.guard.ts
+src/app/services/api.service.spec.ts
+src/app/services/api.service.ts
+src/app/services/auth.interceptor.spec.ts
+src/app/services/auth.interceptor.ts
+src/index.html
+src/main.ts
+src/styles.scss
+tsconfig.app.json
+tsconfig.json
+tsconfig.spec.json
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="proxy.conf.json">
+{
+  "/api": {
+    "target": "http://localhost:8080",
+    "secure": false,
+    "logLevel": "debug"
+  },
+  "/auth": {
+    "target": "http://localhost:8080",
+    "secure": false
+  }
+}
+</file>
+
+<file path="src/app/auth.guard.spec.ts">
+import { TestBed } from '@angular/core/testing';
+import { CanActivateFn } from '@angular/router';
+
+import { authGuard } from './auth.guard';
+
+describe('authGuard', () => {
+  const executeGuard: CanActivateFn = (...guardParameters) => 
+      TestBed.runInInjectionContext(() => authGuard(...guardParameters));
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+  });
+
+  it('should be created', () => {
+    expect(executeGuard).toBeTruthy();
+  });
+});
+</file>
+
+<file path="src/app/auth.guard.ts">
+import { inject } from '@angular/core';
+import { Router, CanActivateFn } from '@angular/router';
+
+export const authGuard: CanActivateFn = (route, state) => {
+  const router = inject(Router);
+  const token = localStorage.getItem('token');
+
+  // Se o token existe, permite o acesso à rota
+  if (token) {
+    return true;
+  }
+
+  // Se não existir, redireciona para o login e bloqueia a entrada
+  alert('Acesso negado! Por favor, faça login primeiro.');
+  router.navigate(['/login']);
+  return false;
+};
+</file>
+
+<file path="src/app/components/admin-dashboard/admin-dashboard.component.html">
+<div class="mobile-container">
+  <header class="dash-header">
+    <h1>Cozinha / Admin 👩‍🍳</h1>
+    <button class="btn-sair" routerLink="/dashboard">Voltar</button>
+  </header>
+
+  <div class="mobile-container admin-view">
+  <header class="dash-header">
+    <h1>Cozinha & Gestão 👩‍🍳</h1>
+    <button class="btn-sair" routerLink="/dashboard">Voltar</button>
+  </header>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span>Faturamento Hoje</span>
+      <strong class="valor">{{ faturamentoTotal | currency:'BRL' }}</strong>
+    </div>
+    <div class="stat-card warning" *ngIf="pedidosAtrasados.length > 0">
+      <span>Pedidos em Atraso</span>
+      <strong>{{ pedidosAtrasados.length }}</strong>
+    </div>
+  </div>
+
+  <section class="section">
+    <h2 class="section-title">🛵 Motoboys Disponíveis (Online)</h2>
+    <div class="lista-online">
+      <div *ngFor="let m of motoboysLivres" class="badge-motoboy">
+        <span class="status-dot"></span>
+        {{ m.nome }} 
+        <small>({{ m.telefone }})</small>
+      </div>
+      <p *ngIf="motoboysLivres.length === 0" class="empty-msg">
+        Todos os motoboys estão na rua! 💨
+      </p>
+    </div>
+  </section>
+
+  <section class="auth-form">
+    <h2>🆕 Lançar Novo Pedido</h2>
+    <input #cliente type="text" placeholder="Nome do Cliente">
+    <input #endereco type="text" placeholder="Endereço">
+    <input #telefone type="text" placeholder="Telefone">
+    <input #sabores type="text" placeholder="Sabores">
+    <input #valor type="number" placeholder="Valor R$">
+    
+    <select #pagamento>
+      <option value="DINHEIRO">Dinheiro</option>
+      <option value="CARTAO">Cartão</option>
+      <option value="PIX">PIX</option>
+    </select>
+
+    <button class="btn-primary" (click)="criarPedido(cliente.value, endereco.value, telefone.value, sabores.value, valor.value, pagamento.value)">
+      Enviar para Cozinha
+    </button>
+  </section>
+</div>
+
+  <section class="auth-form">
+    <h2>Novo Pedido</h2>
+    <input #cliente type="text" placeholder="Nome do Cliente">
+    <input #endereco type="text" placeholder="Endereço de Entrega">
+    <input #telefone type="text" placeholder="Telefone">
+    <input #sabores type="text" placeholder="Sabores (ex: Mussarela, Bacon)">
+    <input #valor type="number" placeholder="Valor Total (R$)">
+    
+    <select #pagamento>
+      <option value="DINHEIRO">Dinheiro</option>
+      <option value="CARTAO">Cartão</option>
+      <option value="PIX">PIX</option>
+    </select>
+
+    <button class="btn-primary" (click)="criarPedido(cliente.value, endereco.value, telefone.value, sabores.value, valor.value, pagamento.value)">
+      Emitir Pedido
+    </button>
+  </section>
+</div>
+</file>
+
+<file path="src/app/components/admin-dashboard/admin-dashboard.component.scss">
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  background: white;
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  text-align: center;
+  
+  span { font-size: 0.8rem; color: #666; display: block; }
+  strong { font-size: 1.2rem; color: #333; }
+  .valor { color: #28a745; }
+
+  &.warning {
+    border: 1px solid #ffc107;
+    strong { color: #d32f2f; }
+  }
+}
+
+.lista-online {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.badge-motoboy {
+  background: #e8f5e9;
+  color: #2e7d32;
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #c8e6c9;
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    background-color: #4caf50;
+    border-radius: 50%;
+    box-shadow: 0 0 5px #4caf50;
+  }
+
+  small { color: #666; }
+}
+</file>
+
+<file path="src/app/components/admin-dashboard/admin-dashboard.component.spec.ts">
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { AdminDashboardComponent } from './admin-dashboard.component';
+
+describe('AdminDashboardComponent', () => {
+  let component: AdminDashboardComponent;
+  let fixture: ComponentFixture<AdminDashboardComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [AdminDashboardComponent]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(AdminDashboardComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+</file>
+
+<file path="src/app/components/admin-dashboard/admin-dashboard.component.ts">
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { ApiService } from '../../services/api.service';
+
+@Component({
+  selector: 'app-admin-dashboard',
+  standalone: true,
+  imports: [CommonModule, RouterLink],
+  templateUrl: './admin-dashboard.component.html',
+  styleUrl: './admin-dashboard.component.scss'
+})
+export class AdminDashboardComponent implements OnInit {
+  faturamentoTotal: number = 0;
+  pedidosAtrasados: any[] = [];
+  motoboysLivres: any[] = [];
+  
+  constructor(private api: ApiService) {}
+
+  ngOnInit(): void {
+    this.carregarIndicadores();
+  }
+
+  
+
+  carregarIndicadores(): void {
+    this.api.getFaturamentoHoje().subscribe(valor => this.faturamentoTotal = valor);
+    this.api.getPedidosAtrasados().subscribe(dados => this.pedidosAtrasados = dados);
+    this.api.getMotoboysLivres().subscribe(dados => this.motoboysLivres = dados);
+  }
+
+  criarPedido(nome: string, end: string, tel: string, sab: string, val: any, pag: string) {
+    const novoPedido = {
+      nomeCliente: nome,
+      endereco: end,
+      telefone: tel,
+      sabores: sab,
+      valorTotal: val,
+      formaPagamento: pag
+    };
+
+    this.api.registrarNovoPedido(novoPedido).subscribe({
+      next: () => {
+        alert('Pedido emitido com sucesso! 🍕');
+        this.carregarIndicadores(); // Atualiza os números após criar
+      },
+      error: (err) => alert('Erro ao criar pedido: ' + err.status)
+    });
+  }
+}
+</file>
+
+<file path="src/app/components/cadastro/cadastro.component.html">
+<div class="mobile-container">
+  <div class="brand">
+    <span class="logo">📝</span>
+    <h1>Criar Conta</h1>
+    <p>Cadastre-se para começar a entregar</p>
+  </div>
+
+  <form class="auth-form" (submit)="$event.preventDefault()">
+    <div class="input-group">
+      <label for="new-login">Usuário</label>
+      <input #user id="new-login" type="text" placeholder="Escolha um nome de usuário">
+    </div>
+
+    <div class="input-group">
+      <label for="new-password">Senha</label>
+      <input #pass id="new-password" type="password" placeholder="Mínimo 6 caracteres">
+    </div>
+
+    <div class="input-group">
+      <label for="role">Tipo de Perfil</label>
+      
+    </div>
+
+    <button type="button" class="btn-primary" (click)="cadastrar(user.value, pass.value)">
+      Finalizar Cadastro
+    </button>
+
+    <div class="footer-links">
+      <button type="button" class="btn-outline" routerLink="/login">Voltar para o Login</button>
+    </div>
+  </form>
+</div>
+</file>
+
+<file path="src/app/components/cadastro/cadastro.component.scss">
+.mobile-container {
+  display: flex;
+  flex-direction: column;
+  padding: 2rem;
+  height: 100vh;
+  justify-content: center;
+  background-color: #ffffff;
+}
+
+.brand {
+  text-align: center;
+  margin-bottom: 2rem;
+  .logo { font-size: 4rem; }
+  h1 { margin: 0; color: #d32f2f; font-size: 2rem; }
+  p { color: #666; margin-top: 0.5rem; }
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    label { font-weight: 600; color: #333; }
+    input {
+      padding: 1rem;
+      border: 1.5px solid #eee;
+      border-radius: 12px;
+      font-size: 1rem;
+      background: #f9f9f9;
+      &:focus { border-color: #d32f2f; outline: none; }
+    }
+  }
+}
+
+.btn-primary {
+  background: #d32f2f;
+  color: white;
+  padding: 1.2rem;
+  border: none;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  box-shadow: 0 4px 12px rgba(211, 47, 47, 0.3);
+  cursor: pointer;
+}
+
+.btn-outline {
+  background: transparent;
+  color: #d32f2f;
+  border: 2px solid #d32f2f;
+  padding: 0.8rem;
+  border-radius: 12px;
+  width: 100%;
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+
+.footer-links {
+  margin-top: 1rem;
+  text-align: center;
+  p { font-size: 0.9rem; color: #888; margin-bottom: 0.5rem; }
+}
+</file>
+
+<file path="src/app/components/cadastro/cadastro.component.spec.ts">
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { CadastroComponent } from './cadastro.component';
+
+describe('CadastroComponent', () => {
+  let component: CadastroComponent;
+  let fixture: ComponentFixture<CadastroComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [CadastroComponent]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(CadastroComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+</file>
+
+<file path="src/app/components/cadastro/cadastro.component.ts">
+import { Component } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { ApiService } from '../../services/api.service';
+import { CommonModule } from '@angular/common';
+
+@Component({
+  selector: 'app-cadastro',
+  standalone: true,
+  imports: [CommonModule, RouterLink],
+  templateUrl: './cadastro.component.html',
+  styleUrl: './cadastro.component.scss' // Pode reutilizar o SCSS do login
+})
+export class CadastroComponent {
+
+  constructor(private api: ApiService, private router: Router) {}
+
+  cadastrar(user: string, pass: string) {
+    // Agora fixamos o papel como USER por segurança [cite: 170]
+    const novoUsuario = { login: user, password: pass, role: 'USER' };
+    
+    this.api.registrarUsuario(novoUsuario).subscribe({
+      next: () => {
+        alert('Cadastro realizado!');
+        this.router.navigate(['/login']);
+      }
+    });
+  }
+}
+</file>
+
+<file path="src/app/components/dashboard/dashboard.component.html">
+<div class="mobile-container dashboard">
+  <header class="dash-header">
+    <h1>Olá, Motoboy! 🛵</h1>
+    <button class="btn-sair" (click)="logout()">Sair</button>
+  </header>
+
+  <section class="ganhos-card">
+  <div>
+    <span>Entregas hoje</span>
+    <strong>{{ ganhosHoje.totalEntregas }}</strong>
+  </div>
+  <div class="divider-v"></div>
+  <div>
+    <span>Total estimado</span>
+    <strong class="valor">{{ ganhosHoje.valorEstimado | currency:'BRL' }}</strong>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">📦 Pedidos Disponíveis</h2>
+
+  <div *ngIf="isLoading">
+    <div class="card-mobile skeleton-card" *ngFor="let i of [1,2,3]">
+      <div class="skeleton-line title"></div>
+      <div class="skeleton-line subtitle"></div>
+    </div>
+  </div>
+
+  <div *ngIf="!isLoading">
+    <div *ngFor="let p of pedidosDisponiveis" class="card-mobile">
+      <div class="card-info">
+        <span class="sabores">{{ p.sabores }}</span>
+        <span class="cliente">{{ p.nomeCliente }}</span>
+      </div>
+      <button class="btn-action accept" (click)="aceitarPedido(p.id)">Pegar</button>
+    </div>
+  </div>
+</section>
+
+  <!-- <section class="section">
+    <h2 class="section-title">📦 Pedidos Disponíveis</h2>
+    <div *ngIf="pedidosDisponiveis.length === 0" class="empty-msg">
+      Buscando novas pizzas na cozinha... 🍕
+    </div>
+    
+    <div *ngFor="let p of pedidosDisponiveis" class="card-mobile">
+      <div class="card-info">
+        <span class="sabores">{{ p.sabores }}</span>
+        <span class="cliente">{{ p.nomeCliente }}</span>
+      </div>
+      <button class="btn-action accept" (click)="aceitarPedido(p.id)">Pegar</button>
+    </div>
+  </section> -->
+
+  <hr class="divider">
+
+  <section class="section">
+    <h2 class="section-title">🚩 Em Entrega</h2>
+    <div *ngFor="let e of minhasEntregasAtuais" class="card-mobile delivery">
+      <div class="card-info">
+        <span class="address">📍 {{ e.endereco }}</span> 
+        <span class="payment">💵 {{ e.formaPagamento }}</span> 
+      </div>
+      <div class="card-actions">
+        <a [href]="e.linkMaps" target="_blank" class="btn-map">Ver Mapa</a> 
+        <button class="btn-action complete" (click)="finalizar(e.id)">Concluir</button>
+      </div>
+    </div>
+  </section>
+
+  
+</div>
+</file>
+
+<file path="src/app/components/dashboard/dashboard.component.scss">
+.dashboard {
+  justify-content: flex-start !important;
+  background-color: #f8f9fa;
+}
+
+.dash-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  h1 { font-size: 1.2rem; margin: 0; }
+}
+
+.section {
+  width: 100%;
+  margin-bottom: 25px;
+}
+
+.section-title {
+  font-size: 1rem;
+  color: #666;
+  margin-bottom: 15px;
+}
+
+.card-mobile {
+  background: white;
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  
+  &.delivery {
+    flex-direction: column;
+    align-items: flex-start;
+    border-left: 6px solid #28a745;
+  }
+}
+
+.card-info {
+  display: flex;
+  flex-direction: column;
+  .sabores { font-weight: bold; font-size: 1.1rem; }
+  .cliente { font-size: 0.9rem; color: #888; }
+  .address { margin-top: 5px; font-weight: 500; }
+}
+
+.btn-action {
+  padding: 12px 20px;
+  border-radius: 8px;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+  
+  &.accept { background: #d32f2f; color: white; }
+  &.complete { background: #28a745; color: white; width: 100%; margin-top: 10px; }
+}
+
+.btn-map {
+  display: inline-block;
+  text-decoration: none;
+  background: #007bff;
+  color: white;
+  padding: 12px;
+  border-radius: 8px;
+  text-align: center;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.card-actions { width: 100%; margin-top: 10px; }
+
+// Animação de pulso
+@keyframes pulse {
+  0% { background-color: #eee; }
+  50% { background-color: #f5f5f5; }
+  100% { background-color: #eee; }
+}
+
+.skeleton-card {
+  height: 80px;
+  border: none !important;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: pulse 1.5s infinite ease-in-out;
+}
+
+.skeleton-line {
+  background: #ddd;
+  border-radius: 4px;
+  &.title { width: 60%; height: 18px; }
+  &.subtitle { width: 40%; height: 14px; }
+}
+</file>
+
+<file path="src/app/components/dashboard/dashboard.component.spec.ts">
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { DashboardComponent } from './dashboard.component';
+
+describe('DashboardComponent', () => {
+  let component: DashboardComponent;
+  let fixture: ComponentFixture<DashboardComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [DashboardComponent]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(DashboardComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+</file>
+
+<file path="src/app/components/dashboard/dashboard.component.ts">
+import { Component, OnInit, OnDestroy } from '@angular/core'; // Adicionado OnDestroy
+import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+import { Subscription, interval } from 'rxjs'; // Adicionado interval aqui
+import { ApiService } from '../../services/api.service';
+
+@Component({
+  selector: 'app-dashboard',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './dashboard.component.html',
+  styleUrl: './dashboard.component.scss'
+})
+export class DashboardComponent implements OnInit {
+  pedidosDisponiveis: any[] = [];
+  minhasEntregasAtuais: any[] = [];
+  ganhosHoje: any = { totalEntregas: 0, valorEstimado: 0 };
+  
+ // No ngOnInit ou como valor inicial da variável
+  idMotoboyLogado = localStorage.getItem('motoboyId') || '';
+
+  constructor(private api: ApiService, private router: Router) {}
+
+  // Dentro da classe
+  private pollingSub?: Subscription;
+
+  ngOnInit(): void {
+  this.carregarDados();
+  // Configura a verificação automática a cada 10 segundos
+  this.pollingSub = interval(10000).subscribe(() => {
+    this.verificarNovosPedidos();
+  });
+}
+
+// Para economizar recursos, cancelamos o polling quando sair da tela
+ngOnDestroy(): void {
+  this.pollingSub?.unsubscribe();
+}
+
+verificarNovosPedidos(): void {
+  this.api.getPedidosDisponiveis().subscribe(dados => {
+    // Se a lista aumentou, podemos emitir um alerta sonoro ou visual
+    if (dados.length > this.pedidosDisponiveis.length) {
+      console.log("Novo pedido na cozinha! 🍕");
+    }
+    this.pedidosDisponiveis = dados;
+  });
+}
+
+  
+// Adicione esta variável na classe DashboardComponent
+  isLoading = true;
+
+  // Atualize o método carregarDados
+  carregarDados(): void {
+    this.isLoading = true; // Inicia a animação
+    
+    // Simulamos um pequeno delay para a animação ser visível ou apenas esperamos a API
+    this.api.getPedidosDisponiveis().subscribe({
+      next: (dados) => {
+        this.pedidosDisponiveis = dados;
+        // Quando os dados chegam, paramos a animação
+        setTimeout(() => this.isLoading = false, 500); 
+      },
+      error: () => this.isLoading = false
+    });
+  
+  // Repita a lógica para as outras chamadas (minhasEntregas e ganhosHoje) [cite: 136, 137]
+  }
+
+  aceitarPedido(id: string): void {
+    this.api.pegarEntrega(id, this.idMotoboyLogado).subscribe(() => {
+      alert('Pedido aceito! 🛵');
+      this.carregarDados();
+    });
+  }
+
+  finalizar(id: string): void {
+    this.api.finalizarEntrega(id).subscribe(() => {
+      alert('Entrega concluída! 🍕');
+      this.carregarDados();
+    });
+  }
+
+  logout(): void {
+    localStorage.removeItem('token'); // Remove o token de segurança
+    this.router.navigate(['/login']); // Volta para a tela de entrada
+  }
+}
+</file>
+
+<file path="src/app/components/historico/historico.component.html">
+<div class="mobile-container">
+  <header class="header-historico">
+    <button class="btn-back" routerLink="/dashboard">⬅ Voltar</button>
+    <h1>Meu Histórico</h1>
+  </header>
+
+  <div class="lista-historico">
+    <div *ngFor="let h of historicoEntregas" class="item-historico">
+      <div class="data-hora">
+        <span>{{ h.dataHoraPedido | date:'dd/MM/yyyy' }}</span>
+        <small>{{ h.dataHoraPedido | date:'HH:mm' }}</small>
+      </div>
+      <div class="detalhes">
+        <strong>{{ h.sabores }}</strong>
+        <p>{{ h.endereco }}</p>
+      </div>
+      <div class="ganho">
+        <span class="tag-sucesso">Entregue</span>
+        <strong>R$ 5,00</strong>
+      </div>
+    </div>
+  </div>
+</div>
+</file>
+
+<file path="src/app/components/historico/historico.component.scss">
+.header-historico {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+  h1 { font-size: 1.2rem; margin: 0; }
+}
+
+.item-historico {
+  background: white;
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+
+  .data-hora {
+    display: flex;
+    flex-direction: column;
+    span { font-weight: bold; font-size: 0.9rem; }
+    small { color: #888; }
+  }
+
+  .detalhes {
+    flex: 1;
+    margin: 0 15px;
+    strong { font-size: 0.9rem; display: block; }
+    p { font-size: 0.8rem; color: #666; margin: 2px 0 0; }
+  }
+
+  .ganho {
+    text-align: right;
+    strong { color: #28a745; display: block; }
+  }
+}
+
+.tag-sucesso {
+  font-size: 10px;
+  background: #e8f5e9;
+  color: #2e7d32;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+</file>
+
+<file path="src/app/components/historico/historico.component.spec.ts">
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { HistoricoComponent } from './historico.component';
+
+describe('HistoricoComponent', () => {
+  let component: HistoricoComponent;
+  let fixture: ComponentFixture<HistoricoComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [HistoricoComponent]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(HistoricoComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+</file>
+
+<file path="src/app/components/historico/historico.component.ts">
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router'; // Import necessário para o botão voltar
+import { ApiService } from '../../services/api.service';
+
+@Component({
+  selector: 'app-historico',
+  standalone: true,
+  imports: [CommonModule, RouterLink],
+  templateUrl: './historico.component.html',
+  styleUrl: './historico.component.scss'
+})
+export class HistoricoComponent implements OnInit {
+  historicoEntregas: any[] = [];
+  idMotoboyLogado: string | null = '';
+
+  constructor(private api: ApiService) {}
+
+  ngOnInit(): void {
+    // Recuperamos o ID do motoboy que foi salvo no momento do login
+    this.idMotoboyLogado = localStorage.getItem('motoboyId');
+
+    if (this.idMotoboyLogado) {
+      this.carregarHistorico();
+    }
+  }
+
+  carregarHistorico(): void {
+    // Usamos o endpoint de histórico que busca pedidos com status ENTREGUE [cite: 150, 248]
+    this.api.getHistoricoMotoboy(this.idMotoboyLogado!).subscribe({
+      next: (dados) => this.historicoEntregas = dados,
+      error: (err) => console.error('Erro ao carregar histórico:', err)
+    });
+  }
+}
+</file>
+
+<file path="src/app/components/login/login.component.html">
+<div class="mobile-container">
+  <div class="brand">
+    <span class="logo">🍕</span>
+    <h1>Pizza Dash</h1>
+    <p>Acesse para iniciar suas entregas</p>
+  </div>
+
+  <form class="auth-form" (submit)="$event.preventDefault()">
+    <div class="input-group">
+      <label for="login">Usuário</label>
+      <input #user id="login" type="text" placeholder="Digite seu login">
+    </div>
+
+    <div class="input-group">
+      <label for="password">Senha</label>
+      <input #pass id="password" type="password" placeholder="••••••••">
+    </div>
+
+    <button type="button" class="btn-primary" (click)="entrar(user.value, pass.value)">
+      Entrar no Sistema
+    </button>
+
+    <div class="footer-links">
+      <p>Ainda não tem conta?</p>
+      <button type="button" class="btn-outline" routerLink="/cadastro">Criar Conta de Motoboy</button>
+    </div>
+  </form>
+</div>
+</file>
+
+<file path="src/app/components/login/login.component.scss">
+.mobile-container {
+  display: flex;
+  flex-direction: column;
+  padding: 2rem;
+  height: 100vh;
+  justify-content: center;
+  background-color: #ffffff;
+}
+
+.brand {
+  text-align: center;
+  margin-bottom: 2rem;
+  .logo { font-size: 4rem; }
+  h1 { margin: 0; color: #d32f2f; font-size: 2rem; }
+  p { color: #666; margin-top: 0.5rem; }
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    label { font-weight: 600; color: #333; }
+    input {
+      padding: 1rem;
+      border: 1.5px solid #eee;
+      border-radius: 12px;
+      font-size: 1rem;
+      background: #f9f9f9;
+      &:focus { border-color: #d32f2f; outline: none; }
+    }
+  }
+}
+
+.btn-primary {
+  background: #d32f2f;
+  color: white;
+  padding: 1.2rem;
+  border: none;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  box-shadow: 0 4px 12px rgba(211, 47, 47, 0.3);
+  cursor: pointer;
+}
+
+.btn-outline {
+  background: transparent;
+  color: #d32f2f;
+  border: 2px solid #d32f2f;
+  padding: 0.8rem;
+  border-radius: 12px;
+  width: 100%;
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+
+.footer-links {
+  margin-top: 1rem;
+  text-align: center;
+  p { font-size: 0.9rem; color: #888; margin-bottom: 0.5rem; }
+}
+</file>
+
+<file path="src/app/components/login/login.component.spec.ts">
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { LoginComponent } from './login.component';
+
+describe('LoginComponent', () => {
+  let component: LoginComponent;
+  let fixture: ComponentFixture<LoginComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [LoginComponent]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(LoginComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+</file>
+
+<file path="src/app/components/login/login.component.ts">
+import { Component } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { ApiService } from '../../services/api.service';
+import { CommonModule } from '@angular/common';
+
+@Component({
+  selector: 'app-login',
+  standalone: true,
+  imports: [CommonModule, RouterLink],
+  templateUrl: './login.component.html',
+  styleUrl: './login.component.scss'
+})
+export class LoginComponent {
+
+  constructor(
+    private api: ApiService, 
+    private router: Router
+  ) {}
+
+  entrar(user: string, pass: string) {
+    if (!user || !pass) {
+      alert('Por favor, preencha todos os campos!');
+      return;
+    }
+
+    const credentials = { login: user, password: pass };
+
+    this.api.login(credentials).subscribe({
+      next: (res: any) => {
+        if (res && res.token) {
+          localStorage.setItem('token', res.token);
+          // SALVANDO O ID RETORNADO PELO BACKEND
+          localStorage.setItem('motoboyId', res.id); 
+          localStorage.setItem('role', res.role);
+          
+          this.router.navigate(['/dashboard']);
+        }
+      },
+      error: (err) => alert('Usuário ou senha inválidos!')
+    });
+  }
+}
+</file>
+
+<file path="src/app/guards/role.guard.spec.ts">
+import { TestBed } from '@angular/core/testing';
+import { CanActivateFn } from '@angular/router';
+
+import { roleGuard } from './role.guard';
+
+describe('roleGuard', () => {
+  const executeGuard: CanActivateFn = (...guardParameters) => 
+      TestBed.runInInjectionContext(() => roleGuard(...guardParameters));
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+  });
+
+  it('should be created', () => {
+    expect(executeGuard).toBeTruthy();
+  });
+});
+</file>
+
+<file path="src/app/guards/role.guard.ts">
+import { inject } from '@angular/core';
+import { Router, CanActivateFn } from '@angular/router';
+
+export const roleGuard: CanActivateFn = (route, state) => {
+  const router = inject(Router);
+  const userRole = localStorage.getItem('role'); // Salvo no login [cite: 119]
+
+  if (userRole === 'ADMIN') {
+    return true;
+  }
+
+  alert('Acesso restrito a administradores!');
+  router.navigate(['/dashboard']);
+  return false;
+};
+</file>
+
+<file path="src/app/services/api.service.spec.ts">
+import { TestBed } from '@angular/core/testing';
+
+import { ApiService } from './api.service';
+
+describe('ApiService', () => {
+  let service: ApiService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(ApiService);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+});
+</file>
+
+<file path="src/app/services/api.service.ts">
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ApiService {
+  // Endereço padrão do seu Spring Boot
+  private readonly API_URL = 'http://localhost:8080/api';
+
+  constructor(private http: HttpClient) { }
+
+  // Consome o endpoint GET /api/pedidos/disponiveis-para-entrega do seu PedidoController
+  getPedidosDisponiveis(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.API_URL}/pedidos/disponiveis-para-entrega`);
+  }
+
+  // Consome o endpoint PUT /api/pedidos/pegar-entrega/{idPedido}/{idMotoboy}
+  pegarEntrega(idPedido: string, idMotoboy: string): Observable<any> {
+    return this.http.put(`${this.API_URL}/pedidos/pegar-entrega/${idPedido}/${idMotoboy}`, {});
+  }
+
+  // Adicione este método dentro da classe ApiService
+  getMinhasEntregas(idMotoboy: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.API_URL}/pedidos/minhas-entregas-atuais/${idMotoboy}`);
+  }
+
+  // O método finalizar já existe no PedidoController [cite: 149]
+  finalizarEntrega(idPedido: string): Observable<any> {
+    return this.http.put(`${this.API_URL}/pedidos/finalizar-entrega/${idPedido}`, {});
+  }
+
+  // Adicione este método dentro da classe ApiService
+  login(credentials: any): Observable<any> {
+    // Verifique se a URL está exatamente como no seu AuthenticationController do Java
+    return this.http.post('http://localhost:8080/auth/login', credentials);
+  }
+
+  // Adicione este método ao seu src/app/services/api.service.ts
+  registrarUsuario(dados: any): Observable<any> {
+    return this.http.post('http://localhost:8080/auth/register', dados);
+  }
+
+  getGanhosDia(idMotoboy: string): Observable<any> {
+    return this.http.get(`${this.API_URL}/motoboys/${idMotoboy}/ganhos-dia`);
+  }
+
+  // Adicione este método ao seu src/app/services/api.service.ts
+  getHistoricoMotoboy(idMotoboy: string): Observable<any[]> {
+    // Consome o endpoint GET /api/pedidos/historico/{idMotoboy} do seu PedidoController
+    return this.http.get<any[]>(`${this.API_URL}/pedidos/historico/${idMotoboy}`);
+  }
+
+  // No api.service.ts
+  registrarNovoPedido(pedido: any): Observable<any> {
+    return this.http.post(`${this.API_URL}/pedidos/novo`, pedido);
+  }
+
+  // Busca o faturamento total do dia atual
+getFaturamentoHoje(): Observable<number> {
+  const hoje = new Date().toISOString().split('T')[0];
+  // O seu backend espera LocalDateTime, então mandamos o início e fim do dia
+  return this.http.get<number>(`${this.API_URL}/pedidos/faturamento?inicio=${hoje}T00:00:00&fim=${hoje}T23:59:59`);
+}
+
+// Busca pedidos que estão na fila há muito tempo
+  getPedidosAtrasados(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.API_URL}/pedidos/atrasados`);
+  }
+
+  // Busca a lista de motoboys que não estão em rota no momento
+  getMotoboysLivres(): Observable<any[]> {
+    // Consome o endpoint que utiliza a query @Query no MotoboyRepository 
+    return this.http.get<any[]>(`${this.API_URL}/motoboys/livres`);
+  }
+}
+</file>
+
+<file path="src/app/services/auth.interceptor.spec.ts">
+import { TestBed } from '@angular/core/testing';
+import { HttpInterceptorFn } from '@angular/common/http';
+
+import { authInterceptor } from './auth.interceptor';
+
+describe('authInterceptor', () => {
+  const interceptor: HttpInterceptorFn = (req, next) => 
+    TestBed.runInInjectionContext(() => authInterceptor(req, next));
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+  });
+
+  it('should be created', () => {
+    expect(interceptor).toBeTruthy();
+  });
+});
+</file>
+
+<file path="src/app/services/auth.interceptor.ts">
+import { HttpInterceptorFn } from '@angular/common/http';
+
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    const authReq = req.clone({
+      setHeaders: { Authorization: `Bearer ${token}` }
+    });
+    return next(authReq);
+  }
+  return next(req);
+};
+</file>
+
+<file path=".editorconfig">
+# Editor configuration, see https://editorconfig.org
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.ts]
+quote_type = single
+ij_typescript_use_double_quotes = false
+
+[*.md]
+max_line_length = off
+trim_trailing_whitespace = false
+</file>
+
+<file path=".gitignore">
+# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+
+# Compiled output
+/dist
+/tmp
+/out-tsc
+/bazel-out
+
+# Node
+/node_modules
+npm-debug.log
+yarn-error.log
+
+# IDEs and editors
+.idea/
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.history/*
+
+# Miscellaneous
+/.angular/cache
+.sass-cache/
+/connect.lock
+/coverage
+/libpeerconnection.log
+testem.log
+/typings
+
+# System files
+.DS_Store
+Thumbs.db
+</file>
+
+<file path="angular.json">
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "newProjectRoot": "projects",
+  "projects": {
+    "app_entrega_pizza_front": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:application",
+          "options": {
+            "outputPath": "dist/app_entrega_pizza_front",
+            "index": "src/index.html",
+            "browser": "src/main.ts",
+            "polyfills": [
+              "zone.js"
+            ],
+            "tsConfig": "tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": [
+              "src/styles.scss"
+            ],
+            "scripts": []
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-devkit/build-angular:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "app_entrega_pizza_front:build:production"
+            },
+            "development": {
+              "buildTarget": "app_entrega_pizza_front:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "extract-i18n": {
+          "builder": "@angular-devkit/build-angular:extract-i18n"
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "polyfills": [
+              "zone.js",
+              "zone.js/testing"
+            ],
+            "tsConfig": "tsconfig.spec.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": [
+              "src/styles.scss"
+            ],
+            "scripts": []
+          }
+        }
+      }
+    }
+  },
+  "cli": {
+    "analytics": false
+  }
+}
+</file>
+
+<file path="package.json">
+{
+  "name": "app-entrega-pizza-front",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test"
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/common": "^19.2.0",
+    "@angular/compiler": "^19.2.0",
+    "@angular/core": "^19.2.0",
+    "@angular/forms": "^19.2.0",
+    "@angular/platform-browser": "^19.2.0",
+    "@angular/platform-browser-dynamic": "^19.2.0",
+    "@angular/router": "^19.2.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0",
+    "zone.js": "~0.15.0"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "^19.2.20",
+    "@angular/cli": "^19.2.20",
+    "@angular/compiler-cli": "^19.2.0",
+    "@types/jasmine": "~5.1.0",
+    "jasmine-core": "~5.6.0",
+    "karma": "~6.4.0",
+    "karma-chrome-launcher": "~3.2.0",
+    "karma-coverage": "~2.2.0",
+    "karma-jasmine": "~5.1.0",
+    "karma-jasmine-html-reporter": "~2.1.0",
+    "typescript": "~5.7.2"
+  }
+}
+</file>
+
+<file path="README.md">
+# AppEntregaPizzaFront
+
+This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.20.
+
+## Development server
+
+To start a local development server, run:
+
+```bash
+ng serve
+```
+
+Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+
+## Code scaffolding
+
+Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+
+```bash
+ng generate component component-name
+```
+
+For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+
+```bash
+ng generate --help
+```
+
+## Building
+
+To build the project run:
+
+```bash
+ng build
+```
+
+This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+
+## Running unit tests
+
+To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+
+```bash
+ng test
+```
+
+## Running end-to-end tests
+
+For end-to-end (e2e) testing, run:
+
+```bash
+ng e2e
+```
+
+Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+
+## Additional Resources
+
+For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+</file>
+
+<file path="src/app/app.component.html">
+<router-outlet></router-outlet>
+</file>
+
+<file path="src/app/app.component.scss">
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 30px;
+  h1 { color: #d32f2f; }
+}
+
+.card-pedido {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+
+  .info p { margin: 5px 0; font-size: 14px; }
+  .valor { color: #2e7d32; font-weight: bold; font-size: 16px; }
+
+  button {
+    background: #d32f2f;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    &:hover { background: #b71c1c; }
+  }
+}
+
+.aviso { text-align: center; color: #666; font-style: italic; }
+
+.painel-duplo {
+  display: grid;
+  grid-template-columns: 1fr 1fr; // Divide a tela ao meio
+  gap: 20px;
+}
+
+.em-rota {
+  border-left: 5px solid #2e7d32 !important; // Borda verde para o que já está comigo
+}
+
+.link-mapa {
+  display: block;
+  margin: 10px 0;
+  color: #1976d2;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.btn-sucesso {
+  background: #2e7d32 !important;
+  &:hover { background: #1b5e20 !important; }
+}
+
+// Ajuste para celular
+@media (max-width: 600px) {
+  .painel-duplo { grid-template-columns: 1fr; }
+}
+</file>
+
+<file path="src/app/app.component.spec.ts">
+import { TestBed } from '@angular/core/testing';
+import { AppComponent } from './app.component';
+
+describe('AppComponent', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [AppComponent],
+    }).compileComponents();
+  });
+
+  it('should create the app', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    expect(app).toBeTruthy();
+  });
+
+  it(`should have the 'app_entrega_pizza_front' title`, () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    expect(app.title).toEqual('app_entrega_pizza_front');
+  });
+
+  it('should render title', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, app_entrega_pizza_front');
+  });
+});
+</file>
+
+<file path="src/app/app.component.ts">
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [RouterOutlet],
+  templateUrl: './app.component.html',
+  styleUrl: './app.component.scss'
+})
+export class AppComponent {
+  // AppComponent agora é apenas o hospedeiro das rotas
+}
+</file>
+
+<file path="src/app/app.config.ts">
+import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
+import { provideRouter } from '@angular/router';
+// Adicionada a importação de withInterceptors e removida a duplicata
+import { provideHttpClient, withInterceptors } from '@angular/common/http'; 
+
+import { routes } from './app.routes';
+// Certifique-se de que o caminho para o seu interceptor está correto
+import { authInterceptor } from './services/auth.interceptor'; 
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideZoneChangeDetection({ eventCoalescing: true }), 
+    provideRouter(routes),
+    // Configuração correta com o interceptor de autenticação
+    provideHttpClient(withInterceptors([authInterceptor])) 
+  ]
+};
+</file>
+
+<file path="src/app/app.routes.ts">
+import { Routes } from '@angular/router';
+import { authGuard } from './auth.guard'; // Importe a guarda
+import { LoginComponent } from './components/login/login.component';
+import { CadastroComponent } from './components/cadastro/cadastro.component';
+import { DashboardComponent } from './components//dashboard/dashboard.component';
+import { HistoricoComponent } from './components/historico/historico.component';
+import { AdminDashboardComponent } from './components/admin-dashboard/admin-dashboard.component';
+import { roleGuard } from './guards/role.guard';
+
+export const routes: Routes = [
+  { path: 'login', component: LoginComponent },
+  { path: 'cadastro', component: CadastroComponent },
+  { 
+    path: 'dashboard', 
+    component: DashboardComponent, 
+    canActivate: [authGuard] // ADICIONE ESTA LINHA
+  },
+  { path: '', redirectTo: '/login', pathMatch: 'full' },
+  { 
+    path: 'historico', 
+    component: HistoricoComponent, 
+    canActivate: [authGuard] 
+  },
+  { path: 'admin', component: AdminDashboardComponent, canActivate: [authGuard] },
+
+  { 
+  path: 'admin', 
+  component: AdminDashboardComponent, 
+  canActivate: [authGuard, roleGuard] // Precisa estar logado E ser ADMIN
+}
+];
+</file>
+
+<file path="src/index.html">
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>AppEntregaPizzaFront</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>
+</file>
+
+<file path="src/main.ts">
+import { bootstrapApplication } from '@angular/platform-browser';
+import { appConfig } from './app/app.config';
+import { AppComponent } from './app/app.component';
+
+bootstrapApplication(AppComponent, appConfig)
+  .catch((err) => console.error(err));
+</file>
+
+<file path="src/styles.scss">
+body {
+  margin: 0;
+  background-color: #f4f4f4;
+  display: flex;
+  justify-content: center;
+}
+
+.mobile-container {
+  width: 100%;
+  max-width: 480px; // Largura máxima de um smartphone grande
+  min-height: 100vh;
+  background: white;
+  padding: 20px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.auth-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 30px;
+
+  input, select, button {
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    font-size: 16px; // Evita zoom automático no iOS
+  }
+
+  button {
+    background-color: #d32f2f;
+    color: white;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+  }
+}
+</file>
+
+<file path="tsconfig.app.json">
+/* To learn more about Typescript configuration file: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
+/* To learn more about Angular compiler options: https://angular.dev/reference/configs/angular-compiler-options. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/app",
+    "types": []
+  },
+  "files": [
+    "src/main.ts"
+  ],
+  "include": [
+    "src/**/*.d.ts"
+  ]
+}
+</file>
+
+<file path="tsconfig.json">
+/* To learn more about Typescript configuration file: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
+/* To learn more about Angular compiler options: https://angular.dev/reference/configs/angular-compiler-options. */
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "outDir": "./dist/out-tsc",
+    "strict": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "experimentalDecorators": true,
+    "moduleResolution": "bundler",
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "ES2022"
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true
+  }
+}
+</file>
+
+<file path="tsconfig.spec.json">
+/* To learn more about Typescript configuration file: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
+/* To learn more about Angular compiler options: https://angular.dev/reference/configs/angular-compiler-options. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/spec",
+    "types": [
+      "jasmine"
+    ]
+  },
+  "include": [
+    "src/**/*.spec.ts",
+    "src/**/*.d.ts"
+  ]
+}
+</file>
+
+</files>

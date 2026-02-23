@@ -1,0 +1,28 @@
+<div class="mobile-container">
+  <div class="brand">
+    <span class="logo">🍕</span>
+    <h1>Pizza Dash</h1>
+    <p>Acesse para iniciar suas entregas</p>
+  </div>
+
+  <form class="auth-form" (submit)="$event.preventDefault()">
+    <div class="input-group">
+      <label for="login">Usuário</label>
+      <input #user id="login" type="text" placeholder="Digite seu login">
+    </div>
+
+    <div class="input-group">
+      <label for="password">Senha</label>
+      <input #pass id="password" type="password" placeholder="••••••••">
+    </div>
+
+    <button type="button" class="btn-primary" (click)="entrar(user.value, pass.value)">
+      Entrar no Sistema
+    </button>
+
+    <div class="footer-links">
+      <p>Ainda não tem conta?</p>
+      <button type="button" class="btn-outline" routerLink="/cadastro">Criar Conta de Motoboy</button>
+    </div>
+  </form>
+</div>

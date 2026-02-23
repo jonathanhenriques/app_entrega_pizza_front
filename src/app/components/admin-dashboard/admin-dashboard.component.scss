@@ -1,0 +1,138 @@
+.admin-dashboard {
+  background-color: #f8f9fa;
+  padding: 16px;
+  gap: 20px;
+}
+
+.main-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+
+  .title-group {
+    h1 { font-size: 1.4rem; margin: 0; color: #2d3436; }
+    .badge { 
+      font-size: 0.7rem; 
+      background: #dfe6e9; 
+      padding: 2px 8px; 
+      border-radius: 10px; 
+      color: #636e72;
+    }
+  }
+}
+
+.btn-icon-back {
+  background: white;
+  border: 1px solid #eee;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  cursor: pointer;
+}
+
+.card {
+  background: white;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.stats-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+}
+
+.stat-card {
+  text-align: center;
+  .label { font-size: 0.75rem; color: #636e72; display: block; margin-bottom: 4px; }
+  .value { font-size: 1.1rem; color: #2d3436; }
+  
+  &.primary .value { color: #00b894; font-weight: 800; }
+  &.danger { border: 2px solid #ff7675; .value { color: #d63031; } }
+}
+
+.section-title {
+  font-size: 1rem;
+  color: #2d3436;
+  margin: 10px 0;
+  width: 100%;
+}
+
+.motoboys-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.motoboy-badge {
+  background: #e8f5e9;
+  border: 1px solid #c8e6c9;
+  border-radius: 30px;
+  padding: 6px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .status-indicator {
+    width: 8px;
+    height: 8px;
+    background: #00b894;
+    border-radius: 50%;
+    box-shadow: 0 0 5px rgba(0, 184, 148, 0.5);
+  }
+
+  .motoboy-info {
+    display: flex;
+    flex-direction: column;
+    strong { font-size: 0.8rem; color: #2d3436; }
+    small { font-size: 0.65rem; color: #636e72; }
+  }
+}
+
+.form-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.input-group {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  input { flex: 1; }
+}
+
+.styled-input {
+  background: #f1f2f6;
+  border: 1px solid transparent;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  width: 100%;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+
+  &:focus { border-color: #00b894; background: white; outline: none; }
+}
+
+.btn-submit {
+  background: #d63031;
+  color: white;
+  border: none;
+  padding: 16px;
+  border-radius: 12px;
+  font-weight: bold;
+  font-size: 1rem;
+  margin-top: 8px;
+  cursor: pointer;
+  transition: transform 0.2s;
+  &:active { transform: scale(0.98); }
+}

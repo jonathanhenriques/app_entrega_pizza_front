@@ -1,0 +1,67 @@
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 30px;
+  h1 { color: #d32f2f; }
+}
+
+.card-pedido {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+
+  .info p { margin: 5px 0; font-size: 14px; }
+  .valor { color: #2e7d32; font-weight: bold; font-size: 16px; }
+
+  button {
+    background: #d32f2f;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    &:hover { background: #b71c1c; }
+  }
+}
+
+.aviso { text-align: center; color: #666; font-style: italic; }
+
+.painel-duplo {
+  display: grid;
+  grid-template-columns: 1fr 1fr; // Divide a tela ao meio
+  gap: 20px;
+}
+
+.em-rota {
+  border-left: 5px solid #2e7d32 !important; // Borda verde para o que já está comigo
+}
+
+.link-mapa {
+  display: block;
+  margin: 10px 0;
+  color: #1976d2;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.btn-sucesso {
+  background: #2e7d32 !important;
+  &:hover { background: #1b5e20 !important; }
+}
+
+// Ajuste para celular
+@media (max-width: 600px) {
+  .painel-duplo { grid-template-columns: 1fr; }
+}

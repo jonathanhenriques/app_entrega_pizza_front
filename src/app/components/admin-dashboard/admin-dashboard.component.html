@@ -1,0 +1,68 @@
+<div class="mobile-container admin-dashboard">
+  <header class="main-header">
+    <div class="title-group">
+      <h1>Cozinha & Gestão</h1>
+      <span class="badge">Painel Admin</span>
+    </div>
+    <button class="btn-icon-back" routerLink="/dashboard" title="Voltar">
+      <span class="emoji">⬅️</span>
+    </button>
+  </header>
+
+  <section class="stats-container">
+    <div class="card stat-card primary">
+      <span class="label">Faturamento Hoje</span>
+      <strong class="value">{{ faturamentoTotal | currency:'BRL' }}</strong>
+    </div>
+    
+    <div class="card stat-card" [class.danger]="pedidosAtrasados.length > 0">
+      <span class="label">Pedidos em Atraso</span>
+      <strong class="value">{{ pedidosAtrasados.length }}</strong>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">🛵 Motoboys Online</h2>
+    <div class="motoboys-list">
+      @for (m of motoboysLivres; track m.id) {
+        <div class="motoboy-badge">
+          <span class="status-indicator"></span>
+          <div class="motoboy-info">
+            <strong>{{ m.nome }}</strong>
+            <small>{{ m.telefone }}</small>
+          </div>
+        </div>
+      } @empty {
+        <div class="empty-state">
+          <p>Todos os motoboys estão na rua! 💨</p>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">🆕 Lançar Novo Pedido</h2>
+    <div class="card form-card">
+      <div class="input-group">
+        <input #cliente type="text" placeholder="Nome do Cliente" class="styled-input">
+        <input #telefone type="text" placeholder="Telefone" class="styled-input">
+      </div>
+      
+      <input #endereco type="text" placeholder="Endereço de Entrega" class="styled-input">
+      <input #sabores type="text" placeholder="Sabores (ex: Mussarela, Bacon)" class="styled-input">
+      
+      <div class="input-group">
+        <input #valor type="number" placeholder="Valor Total (R$)" class="styled-input">
+        <select #pagamento class="styled-input select-input">
+          <option value="DINHEIRO">💵 Dinheiro</option>
+          <option value="CARTAO">💳 Cartão</option>
+          <option value="PIX">📱 PIX</option>
+        </select>
+      </div>
+
+      <button class="btn-submit" (click)="criarPedido(cliente.value, endereco.value, telefone.value, sabores.value, valor.value, pagamento.value)">
+        Confirmar e Enviar para Cozinha
+      </button>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,23 @@
+<div class="mobile-container">
+  <header class="header-historico">
+    <button class="btn-back" routerLink="/dashboard">⬅ Voltar</button>
+    <h1>Meu Histórico</h1>
+  </header>
+
+  <div class="lista-historico">
+    <div *ngFor="let h of historicoEntregas" class="item-historico">
+      <div class="data-hora">
+        <span>{{ h.dataHoraPedido | date:'dd/MM/yyyy' }}</span>
+        <small>{{ h.dataHoraPedido | date:'HH:mm' }}</small>
+      </div>
+      <div class="detalhes">
+        <strong>{{ h.sabores }}</strong>
+        <p>{{ h.endereco }}</p>
+      </div>
+      <div class="ganho">
+        <span class="tag-sucesso">Entregue</span>
+        <strong>R$ 5,00</strong>
+      </div>
+    </div>
+  </div>
+</div>
