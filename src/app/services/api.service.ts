@@ -74,4 +74,14 @@ getFaturamentoHoje(): Observable<number> {
     // Consome o endpoint que utiliza a query @Query no MotoboyRepository 
     return this.http.get<any[]>(`${this.API_URL}/motoboys/livres`);
   }
+
+  // No api.service.ts
+  getEstimativaLogistica(origem: string, destino: string): Observable<any> {
+    // Usaremos o OSRM (Open Source Routing Machine) que é gratuito
+    const url = `https://router.project-osrm.org/route/v1/driving/${origem};${destino}?overview=false`;
+    return this.http.get(url);
+  }
+
+
+
 }

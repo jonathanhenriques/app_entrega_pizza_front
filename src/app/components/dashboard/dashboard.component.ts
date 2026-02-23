@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { Subscription, interval } from 'rxjs'; // Adicionado interval aqui
 import { ApiService } from '../../services/api.service';
+import { OcrService } from '../../services/ocr.service';
+import { ThemeService } from '../../services/theme.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -16,12 +18,28 @@ export class DashboardComponent implements OnInit {
   minhasEntregasAtuais: any[] = [];
   ganhosHoje: any = { totalEntregas: 0, valorEstimado: 0 };
   
- // No ngOnInit ou como valor inicial da variável
+  isProcessing = false;
+  isLoading = true;
+
+  mostrarValidacao = false;
+  dadosParaValidar: any;
+
+
+ 
   idMotoboyLogado = localStorage.getItem('motoboyId') || '';
 
-  constructor(private api: ApiService, private router: Router) {}
+  // Importe o ThemeService no construtor
+constructor(
+  private api: ApiService, 
+  private router: Router,
+  private ocr: OcrService,
+  private theme: ThemeService // Adicionado aqui
+) {}
 
-  // Dentro da classe
+toggleTheme() { this.theme.toggleTheme(); }
+get isDark() { return this.theme.isDark; }
+
+ 
   private pollingSub?: Subscription;
 
   ngOnInit(): void {
@@ -30,28 +48,28 @@ export class DashboardComponent implements OnInit {
   this.pollingSub = interval(10000).subscribe(() => {
     this.verificarNovosPedidos();
   });
-}
+  }
 
 // Para economizar recursos, cancelamos o polling quando sair da tela
-ngOnDestroy(): void {
-  this.pollingSub?.unsubscribe();
-}
+  ngOnDestroy(): void {
+    this.pollingSub?.unsubscribe();
+  }
 
-verificarNovosPedidos(): void {
-  this.api.getPedidosDisponiveis().subscribe(dados => {
-    // Se a lista aumentou, podemos emitir um alerta sonoro ou visual
-    if (dados.length > this.pedidosDisponiveis.length) {
-      console.log("Novo pedido na cozinha! 🍕");
-    }
-    this.pedidosDisponiveis = dados;
-  });
-}
+  verificarNovosPedidos(): void {
+    this.api.getPedidosDisponiveis().subscribe(dados => {
+      // Se a lista aumentou, podemos emitir um alerta sonoro ou visual
+      if (dados.length > this.pedidosDisponiveis.length) {
+        console.log("Novo pedido na cozinha! 🍕");
+      }
+      this.pedidosDisponiveis = dados;
+    });
+  }
 
   
-// Adicione esta variável na classe DashboardComponent
-  isLoading = true;
 
-  // Atualize o método carregarDados
+ 
+
+  
   carregarDados(): void {
     this.isLoading = true; // Inicia a animação
     
@@ -65,7 +83,6 @@ verificarNovosPedidos(): void {
       error: () => this.isLoading = false
     });
   
-  // Repita a lógica para as outras chamadas (minhasEntregas e ganhosHoje) [cite: 136, 137]
   }
 
   aceitarPedido(id: string): void {
@@ -86,4 +103,37 @@ verificarNovosPedidos(): void {
     localStorage.removeItem('token'); // Remove o token de segurança
     this.router.navigate(['/login']); // Volta para a tela de entrada
   }
+
+
+  
+
+  onFileSelected(event: any) {
+    const arquivo = event.target.files[0];
+    if (arquivo) {
+      this.isProcessing = true;
+      this.ocr.lerNotaFiscal(arquivo).then(dados => {
+        this.confirmarImportacao(dados);
+        this.isProcessing = false;
+      });
+    }
+  }
+
+
+
+  confirmarImportacao(dados: any) {
+    this.dadosParaValidar = dados;
+    this.mostrarValidacao = true;
+  }
+
+  
+  salvarPedidoValidado(dadosFinais: any) {
+  this.api.registrarNovoPedido(dadosFinais).subscribe({
+    next: () => {
+      alert('Pedido importado com sucesso! Já está na sua lista. 🍕');
+      this.mostrarValidacao = false;
+      this.carregarDados(); // Recarrega a lista do motoboy
+    },
+    error: () => alert('Erro ao salvar. Verifique sua conexão.')
+  });
+}
 }

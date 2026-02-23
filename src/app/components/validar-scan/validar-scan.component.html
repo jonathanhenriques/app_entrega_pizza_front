@@ -1,0 +1,43 @@
+<div class="modal-overlay">
+  <div class="modal-card mobile-container">
+    <div class="modal-header">
+      <h2>🔍 Validar Pedido</h2>
+      <p>Ajuste os dados capturados da nota:</p>
+    </div>
+
+    <div class="modal-card">
+  <div class="logistica-badge" *ngIf="dadosLidos.distanciaKm">
+    <span>🏁 {{ dadosLidos.distanciaKm }} km</span>
+    <span>⏱️ {{ dadosLidos.tempoMin }} min</span>
+  </div>
+
+  <div class="form-group">
+    <label>Endereço de Entrega:</label>
+    <input type="text" [(ngModel)]="dadosLidos.endereco" (change)="recalcular()">
+  </div>
+  
+  </div>
+
+    <div class="form-body">
+      <div class="input-group">
+        <label>Endereço</label>
+        <input type="text" [(ngModel)]="dadosLidos.endereco" class="styled-input">
+      </div>
+
+      <div class="input-group">
+        <label>Valor (R$)</label>
+        <input type="number" [(ngModel)]="dadosLidos.valorTotal" class="styled-input">
+      </div>
+
+      <div class="input-group">
+        <label>Sabores</label>
+        <textarea [(ngModel)]="dadosLidos.sabores" class="styled-input"></textarea>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="cancelar()">Descartar</button>
+      <button class="btn-confirm" (click)="confirmar()">Salvar Pedido</button>
+    </div>
+  </div>
+</div>

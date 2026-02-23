@@ -1,17 +1,24 @@
 <div class="mobile-container dashboard">
   <header class="dash-header">
+    
+  <div class="header-left">
     <h1>Olá, Motoboy! 🛵</h1>
-    <button class="btn-sair" (click)="logout()">Sair</button>
-  </header>
+    <button class="btn-theme" (click)="toggleTheme()">
+      {{ isDark ? '☀️' : '🌙' }}
+    </button>
+  </div>
+  <button class="btn-sair" (click)="logout()">Sair</button>
+</header>
+  
 
   <section class="ganhos-card">
   <div>
-    <span>Entregas hoje</span>
+    <span>Entregas hoje: </span>
     <strong>{{ ganhosHoje.totalEntregas }}</strong>
   </div>
   <div class="divider-v"></div>
   <div>
-    <span>Total estimado</span>
+    <span>Total estimado: </span>
     <strong class="valor">{{ ganhosHoje.valorEstimado | currency:'BRL' }}</strong>
   </div>
 </section>
@@ -37,20 +44,7 @@
   </div>
 </section>
 
-  <!-- <section class="section">
-    <h2 class="section-title">📦 Pedidos Disponíveis</h2>
-    <div *ngIf="pedidosDisponiveis.length === 0" class="empty-msg">
-      Buscando novas pizzas na cozinha... 🍕
-    </div>
-    
-    <div *ngFor="let p of pedidosDisponiveis" class="card-mobile">
-      <div class="card-info">
-        <span class="sabores">{{ p.sabores }}</span>
-        <span class="cliente">{{ p.nomeCliente }}</span>
-      </div>
-      <button class="btn-action accept" (click)="aceitarPedido(p.id)">Pegar</button>
-    </div>
-  </section> -->
+
 
   <hr class="divider">
 
@@ -67,6 +61,22 @@
       </div>
     </div>
   </section>
+
+  <section class="section">
+  <div class="card import-card">
+    <h3>📸 Importar Nota Fiscal</h3>
+    <p>Tire uma foto da nota para preencher o pedido automaticamente.</p>
+    
+    <label class="btn-scan">
+      <button>Escanear Nota</button>
+      <input type="file" accept="image/*" capture="environment" (change)="onFileSelected($event)" hidden>
+    </label>
+    
+    <div *ngIf="isProcessing" class="loading-ocr">
+      Lendo informações... ⏳
+    </div>
+  </div>
+</section>
 
   
 </div> 
